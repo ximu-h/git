@@ -1,0 +1,32 @@
+# Maven 构建产物
+study-task/target/
+*.war
+*.class
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+out/
+
+# 操作系统
+Thumbs.db
+.DS_Store
+desktop.ini
+
+# 日志与临时文件
+*.log
+*.tmp
+*.bak
+
+# 大体积演示视频与归档材料（保留在本地，不进入 Git）
+video/
+fig/
+plantuml.jar
+docs/_*
+docs/part*.md
+docs/演示视频脚本.md
+docs/课程设计报告.md
+docs/*.docx
+docs/*.pdf
