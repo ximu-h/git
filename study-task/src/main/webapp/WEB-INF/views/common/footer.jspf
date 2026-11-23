@@ -1,0 +1,13 @@
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+</main>
+<footer class="site-foot" style="max-width:1260px;margin:44px auto 0;padding:20px 24px 26px;">
+    <span>© 2026 学业任务台 · JavaWeb 课程设计（Servlet + JSP + JDBC）</span>
+    <span class="foot-links">
+        <a href="${ctx}/notices">系统公告</a>
+        <a href="${ctx}/profile">个人中心</a>
+        <a href="${ctx}/home">返回首页</a>
+    </span>
+</footer>
+<script src="${ctx}/assets/js/app.js"></script>
+</body>
+</html>

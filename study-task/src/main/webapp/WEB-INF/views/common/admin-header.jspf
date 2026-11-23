@@ -1,0 +1,91 @@
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<c:set var="ctx" value="${pageContext.request.contextPath}"/>
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="学习任务管理系统管理后台：用户、角色权限、公告、课程模板与操作日志">
+    <title><c:out value="${empty pageTitle ? '管理后台' : pageTitle}"/> · 学业任务台</title>
+    <link rel="stylesheet" href="${ctx}/assets/css/app.css">
+</head>
+<body class="admin-body">
+<%@ include file="/WEB-INF/views/common/icons.jspf" %>
+<div class="admin-shell">
+    <aside class="adm-side">
+        <a class="adm-brand" href="${ctx}/admin/dashboard">
+            <span class="brand-mark"><svg class="ico"><use href="#i-logo"/></svg></span>
+            <span>
+                <span class="name">学业任务台</span>
+                <span class="sub">Admin Console</span>
+            </span>
+        </a>
+        <div class="adm-section-label">运行概览</div>
+        <nav class="adm-nav" aria-label="管理导航">
+            <a class="${nav eq 'dashboard' ? 'active' : ''}" href="${ctx}/admin/dashboard">
+                <svg class="ico"><use href="#i-grid"/></svg><span>仪表盘</span></a>
+        </nav>
+        <div class="adm-section-label">组织与权限</div>
+        <nav class="adm-nav">
+            <a class="${nav eq 'users' ? 'active' : ''}" href="${ctx}/admin/users">
+                <svg class="ico"><use href="#i-users"/></svg><span>用户管理</span></a>
+            <a class="${nav eq 'roles' ? 'active' : ''}" href="${ctx}/admin/roles">
+                <svg class="ico"><use href="#i-shield"/></svg><span>角色权限</span></a>
+        </nav>
+        <div class="adm-section-label">内容与课程</div>
+        <nav class="adm-nav">
+            <a class="${nav eq 'notices' ? 'active' : ''}" href="${ctx}/admin/notices">
+                <svg class="ico"><use href="#i-bell"/></svg><span>公告管理</span></a>
+            <a class="${nav eq 'templates' ? 'active' : ''}" href="${ctx}/admin/templates">
+                <svg class="ico"><use href="#i-layers"/></svg><span>课程模板</span></a>
+        </nav>
+        <div class="adm-section-label">安全审计</div>
+        <nav class="adm-nav">
+            <a class="${nav eq 'logs' ? 'active' : ''}" href="${ctx}/admin/logs">
+                <svg class="ico"><use href="#i-history"/></svg><span>操作日志</span></a>
+        </nav>
+        <div class="adm-side-foot">
+            <div class="adm-user">
+                <span class="avatar">${sessionScope.loginUser.initial}</span>
+                <span class="who">
+                    <span class="name"><c:out value="${sessionScope.loginUser.realName}"/></span>
+                    <span class="role"><c:out value="${sessionScope.loginUser.roleName}"/></span>
+                </span>
+            </div>
+        </div>
+    </aside>
+    <div class="adm-main">
+        <header class="adm-top">
+            <div class="crumb">
+                <svg class="ico ico-sm"><use href="#i-shield"/></svg>
+                <span>管理后台</span>
+                <span>/</span>
+                <strong><c:out value="${empty pageTitle ? '仪表盘' : pageTitle}"/></strong>
+            </div>
+            <div class="top-actions">
+                <span class="online-badge"><span class="online-dot"></span>在线 ${empty onlineCount ? '—' : onlineCount}</span>
+                <a class="btn btn-sm" href="${ctx}/tasks">
+                    <svg class="ico"><use href="#i-book-open"/></svg>前台视图
+                </a>
+                <form method="post" action="${ctx}/logout">
+                    <input type="hidden" name="_csrf" value="${sessionScope.csrfToken}">
+                    <button class="icon-btn" type="submit" title="退出登录" aria-label="退出登录">
+                        <svg class="ico"><use href="#i-logout"/></svg>
+                    </button>
+                </form>
+            </div>
+        </header>
+        <c:if test="${not empty sessionScope.flash}">
+            <div class="flash-stack" id="flashStack">
+                <div class="flash ${sessionScope.flash.type}">
+                    <c:choose>
+                        <c:when test="${sessionScope.flash.type eq 'success'}"><svg class="ico"><use href="#i-check-circle"/></svg></c:when>
+                        <c:otherwise><svg class="ico"><use href="#i-alert"/></svg></c:otherwise>
+                    </c:choose>
+                    <span><c:out value="${sessionScope.flash.message}"/></span>
+                    <button class="flash-close" type="button" onclick="this.parentElement.remove()" aria-label="关闭">×</button>
+                </div>
+            </div>
+            <c:remove var="flash" scope="session"/>
+        </c:if>
+        <main class="adm-content">

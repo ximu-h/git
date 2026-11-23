@@ -1,0 +1,89 @@
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<c:set var="ctx" value="${pageContext.request.contextPath}"/>
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="学习任务管理系统：任务流转、教师审核、课程表、番茄专注与学习统计">
+    <title><c:out value="${empty pageTitle ? '学习任务台' : pageTitle}"/> · 学业任务台</title>
+    <link rel="stylesheet" href="${ctx}/assets/css/app.css">
+</head>
+<body class="${empty bodyClass ? '' : bodyClass}">
+<%@ include file="/WEB-INF/views/common/icons.jspf" %>
+<header class="topbar">
+    <div class="topbar-inner">
+        <a class="brand" href="${ctx}/home">
+            <span class="brand-mark"><svg class="ico"><use href="#i-logo"/></svg></span>
+            <span class="brand-text">
+                <span class="brand-name">学业任务台</span>
+                <span class="brand-sub">Study Task Studio</span>
+            </span>
+        </a>
+        <nav class="nav" aria-label="主导航">
+            <c:choose>
+                <c:when test="${sessionScope.loginUser.admin}">
+                    <a class="${nav eq 'dashboard' ? 'active' : ''}" href="${ctx}/admin/dashboard">
+                        <svg class="ico"><use href="#i-grid"/></svg><span>管理仪表盘</span></a>
+                    <a class="${nav eq 'admin-users' ? 'active' : ''}" href="${ctx}/admin/users">
+                        <svg class="ico"><use href="#i-users"/></svg><span>用户</span></a>
+                    <a class="${nav eq 'admin-roles' ? 'active' : ''}" href="${ctx}/admin/roles">
+                        <svg class="ico"><use href="#i-shield"/></svg><span>权限</span></a>
+                    <a class="${nav eq 'admin-logs' ? 'active' : ''}" href="${ctx}/admin/logs">
+                        <svg class="ico"><use href="#i-history"/></svg><span>日志</span></a>
+                </c:when>
+                <c:when test="${sessionScope.loginUser.teacher}">
+                    <a class="${nav eq 'review' ? 'active' : ''}" href="${ctx}/review">
+                        <svg class="ico"><use href="#i-clipboard"/></svg><span>审核工作台</span></a>
+                    <a class="${nav eq 'review-list' ? 'active' : ''}" href="${ctx}/review/list">
+                        <svg class="ico"><use href="#i-list"/></svg><span>审核记录</span></a>
+                    <a class="${nav eq 'stats' ? 'active' : ''}" href="${ctx}/stats">
+                        <svg class="ico"><use href="#i-chart"/></svg><span>数据统计</span></a>
+                </c:when>
+                <c:otherwise>
+                    <a class="${nav eq 'board' ? 'active' : ''}" href="${ctx}/tasks">
+                        <svg class="ico"><use href="#i-grid"/></svg><span>任务看板</span></a>
+                    <a class="${nav eq 'tasks' ? 'active' : ''}" href="${ctx}/tasks/list">
+                        <svg class="ico"><use href="#i-list"/></svg><span>任务列表</span></a>
+                    <a class="${nav eq 'courses' ? 'active' : ''}" href="${ctx}/courses">
+                        <svg class="ico"><use href="#i-calendar"/></svg><span>课程表</span></a>
+                    <a class="${nav eq 'pomodoro' ? 'active' : ''}" href="${ctx}/pomodoro">
+                        <svg class="ico"><use href="#i-clock"/></svg><span>番茄专注</span></a>
+                    <a class="${nav eq 'stats' ? 'active' : ''}" href="${ctx}/stats">
+                        <svg class="ico"><use href="#i-chart"/></svg><span>学习统计</span></a>
+                </c:otherwise>
+            </c:choose>
+            <a class="${nav eq 'notices' ? 'active' : ''}" href="${ctx}/notices">
+                <svg class="ico"><use href="#i-bell"/></svg><span>公告</span></a>
+        </nav>
+        <div class="topbar-user">
+            <a class="user-chip" href="${ctx}/profile" title="个人中心">
+                <span class="avatar">${sessionScope.loginUser.initial}</span>
+                <span class="user-meta">
+                    <span class="user-name"><c:out value="${sessionScope.loginUser.realName}"/></span>
+                    <span class="user-role"><c:out value="${sessionScope.loginUser.roleName}"/></span>
+                </span>
+            </a>
+            <form method="post" action="${ctx}/logout">
+                <input type="hidden" name="_csrf" value="${sessionScope.csrfToken}">
+                <button class="icon-btn" type="submit" title="退出登录" aria-label="退出登录">
+                    <svg class="ico"><use href="#i-logout"/></svg>
+                </button>
+            </form>
+        </div>
+    </div>
+</header>
+<c:if test="${not empty sessionScope.flash}">
+    <div class="flash-stack" id="flashStack">
+        <div class="flash ${sessionScope.flash.type}">
+            <c:choose>
+                <c:when test="${sessionScope.flash.type eq 'success'}"><svg class="ico"><use href="#i-check-circle"/></svg></c:when>
+                <c:otherwise><svg class="ico"><use href="#i-alert"/></svg></c:otherwise>
+            </c:choose>
+            <span><c:out value="${sessionScope.flash.message}"/></span>
+            <button class="flash-close" type="button" onclick="this.parentElement.remove()" aria-label="关闭">×</button>
+        </div>
+    </div>
+    <c:remove var="flash" scope="session"/>
+</c:if>
+<main class="page">
