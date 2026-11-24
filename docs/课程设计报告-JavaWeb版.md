@@ -394,6 +394,7 @@ sequenceDiagram
 | D02 | `BeanHandler` 编译失败 | import 包名错误 | 改为 `org.apache.commons.dbutils.handlers.BeanHandler` |
 | D03 | 建表外键重名 | 旧版 `task` 表残留 `fk_task_course` | 脚本先 `DROP TABLE IF EXISTS task` |
 | D04 | 中文路径 source 失败 | MySQL 客户端不支持中文路径 | 使用管道导入并指定 utf8mb4 |
+| D05 | 审核详情访问不存在任务返回 500 | `findForReview` 的业务异常在 GET 中未捕获 | 捕获 `BusinessException` 并渲染 404 页面 |
 
 ### 6.4 测试结论
 

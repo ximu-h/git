@@ -50,14 +50,18 @@ public class ReviewServlet extends BaseServlet {
     }
 
     private void detail(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        long id = WebUtils.requiredLong(req, "id", "任务");
-        StudyTask task = app().reviews().findForReview(id);
-        TaskService.TaskDetail detail = app().tasks().detailForReview(id);
-        req.setAttribute("task", task);
-        req.setAttribute("tags", detail.tags());
-        req.setAttribute("reviews", detail.reviews());
-        req.setAttribute("canReview", "PENDING".equals(task.getStatus()));
-        render(req, resp, "review-detail");
+        try {
+            long id = WebUtils.requiredLong(req, "id", "任务");
+            StudyTask task = app().reviews().findForReview(id);
+            TaskService.TaskDetail detail = app().tasks().detailForReview(id);
+            req.setAttribute("task", task);
+            req.setAttribute("tags", detail.tags());
+            req.setAttribute("reviews", detail.reviews());
+            req.setAttribute("canReview", "PENDING".equals(task.getStatus()));
+            render(req, resp, "review-detail");
+        } catch (BusinessException e) {
+            notFound(req, resp, e.getMessage());
+        }
     }
 
     @Override
