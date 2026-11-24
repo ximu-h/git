@@ -92,8 +92,11 @@ docs: 补充 AI 辅助说明与测试记录
 | 8 | `66889be4` | `feat(ui): 完成 JSP 视图、设计系统与交互脚本` | `webapp/` |
 | 9 | `957ac6c2` | `docs: 补充 README、课程设计报告、AI 辅助与 Git 说明` | `README.md`、`docs/` |
 | 10 | `a93d1d3f` | `chore: 添加文档导出辅助脚本并整理交付` | `tools/` |
+| 11 | `e10ffe6f` | `docs: 记录实际提交哈希` | `docs/Git协作说明.md` |
+| 12 | `e6aa6f16` | `docs: 校正模块数量与交付说明` | `README.md`、报告、AI 说明 |
+| 13 | `895814ea` | `fix(review): 审核详情不存在任务返回404` | `ReviewServlet.java`、缺陷记录 |
 
-> 上表为交付时的实际提交哈希。随后一次 `docs: 记录实际提交哈希` 提交仅用于同步本文档，最新哈希以 `git log` 为准。
+> 上表为本次交付的 13 条提交，最新哈希以 `git log` 为准。
 
 查看完整历史：
 
