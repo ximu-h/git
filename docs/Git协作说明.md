@@ -80,18 +80,20 @@ docs: 补充 AI 辅助说明与测试记录
 
 本项目按“构建 → 数据库 → 公共层 → 数据访问 → 业务 → Web 基础设施 → 控制器 → 视图 → 文档”的顺序组织提交，便于回溯：
 
-| 序号 | 提交信息 | 主要内容 |
-| --- | --- | --- |
-| 1 | `chore: 初始化 Maven WAR 工程与忽略规则` | `pom.xml`、`.gitignore` |
-| 2 | `feat(db): 建立用户角色任务审核等 13 张表与初始权限` | `sql/schema.sql` |
-| 3 | `feat(domain): 添加实体模型、分页事务与 Web 公共组件` | `common/`、`entity/` |
-| 4 | `feat(dao): 使用 DBUtils 实现数据访问层与动态查询` | `dao/` |
-| 5 | `feat(service): 实现任务状态机、审核与统计分析业务` | `service/` |
-| 6 | `feat(web): 添加鉴权权限 CSRF 日志过滤器与监听器` | `filter/`、`listener/`、`web.xml`、`db.properties` |
-| 7 | `feat(web): 实现 Servlet 控制器与角色路由` | `servlet/`、`AppContext.java` |
-| 8 | `feat(ui): 完成 JSP 视图、设计系统与交互脚本` | `webapp/` |
-| 9 | `docs: 补充 README、课程设计报告、AI 辅助与 Git 说明` | `README.md`、`docs/` |
-| 10 | `chore: 最终构建校验与交付整理` | 构建配置、文档修订 |
+| 序号 | 提交哈希 | 提交信息 | 主要内容 |
+| --- | --- | --- | --- |
+| 1 | `95e38596` | `chore: 初始化 Maven WAR 工程与忽略规则` | `pom.xml`、`.gitignore` |
+| 2 | `9f7d02bd` | `feat(db): 建立用户角色任务审核等 13 张表与初始权限` | `sql/schema.sql` |
+| 3 | `2c945656` | `feat(domain): 添加实体模型、分页事务与 Web 公共组件` | `common/`、`entity/` |
+| 4 | `e170d0d6` | `feat(dao): 使用 DBUtils 实现数据访问层与动态查询` | `dao/` |
+| 5 | `c483c8f8` | `feat(service): 实现任务状态机、审核与统计分析业务` | `service/` |
+| 6 | `db42ace2` | `feat(web): 添加鉴权权限 CSRF 日志过滤器与监听器` | `filter/`、`listener/`、`web.xml`、`db.properties` |
+| 7 | `ad392e23` | `feat(web): 实现 Servlet 控制器与角色路由` | `servlet/`、`AppContext.java` |
+| 8 | `66889be4` | `feat(ui): 完成 JSP 视图、设计系统与交互脚本` | `webapp/` |
+| 9 | `957ac6c2` | `docs: 补充 README、课程设计报告、AI 辅助与 Git 说明` | `README.md`、`docs/` |
+| 10 | `a93d1d3f` | `chore: 添加文档导出辅助脚本并整理交付` | `tools/` |
+
+> 上表为交付时的实际提交哈希。随后一次 `docs: 记录实际提交哈希` 提交仅用于同步本文档，最新哈希以 `git log` 为准。
 
 查看完整历史：
 
