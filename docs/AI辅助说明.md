@@ -1,0 +1,162 @@
+# AI 辅助说明
+
+> 本文件记录本项目使用 AI 辅助开发的全过程，包括提示词、AI 输出内容、组员人工修改、校验与调试记录，供课程验收与学术诚信审查使用。
+
+---
+
+## 1. 使用原则
+
+1. AI 仅作为“结对编程助手”，用于生成初稿、解释报错、提供测试思路；系统架构、业务规则、验收标准由本人确定。
+2. 所有 AI 生成的代码均经过逐文件阅读、编译、部署与真实 HTTP 测试，不直接作为最终成果提交。
+3. AI 不参与伪造测试数据或运行结果；文中记录的测试结论均来自本机实际执行。
+4. 涉及课程核心要求（JSP/Servlet/Filter/Listener/JDBC）的实现方式由本人选定，未使用 AI 建议的 Spring Boot 等替代方案。
+
+## 2. 使用工具与模型
+
+| 项目 | 说明 |
+| --- | --- |
+| 工具 | DeepSeek Harness（DSH）编码代理 |
+| 模型 | deepseek-flash |
+| 主要用途 | 需求拆解、数据库设计、Java/JSP 代码初稿、SQL 编写、报错分析、文档初稿 |
+| 交互方式 | 在项目工作区中直接读写文件、执行 Maven 构建、启动本地 Tomcat 并用 HTTP 请求验证 |
+
+---
+
+## 3. 提示词记录
+
+### P1 项目改造总要求
+
+**提示词（摘录）**：
+
+> 进入 javaweb-学习任务管理系统1.1 文件，按以下要求修改学习任务管理系统1.1，可在 IntelliJ IDEA 2026.2.3 的 Tomcat 启动。技术栈：视图层 JSP + EL + JSTL；控制层 Servlet 或 Spring MVC；业务层 Service；数据访问层 JDBC SQL，可使用 DBCP 连接池与 DBUtils；须使用 Filter、Listener 的实现。禁止使用 Spring Boot 等框架替代 Java Web 基础内容。数据库 MySQL。前端 HTML + CSS + JavaScript（不允许直接引入完整前后端分离框架如 Vue/React 全套项目），允许使用 jQuery/Bootstrap 等轻量库。版本管理 Git……允许使用 AI 辅助，须在项目文档中增加《AI 辅助说明》……涉及的业务要真实，有流程，有状态，有审核。补全用户、角色、任务、审核等实体及状态流转，含登录鉴权、权限过滤与操作日志监听。
+
+**AI 输出**：技术栈对比与选型建议、三层包结构、13 张表 DDL、任务状态机、过滤器/监听器清单、实施步骤。
+
+**人工处理**：确认本机仅有 Tomcat 10.1，决定采用 Jakarta 命名空间与 JDK 17 编译目标；否决 Spring MVC 方案，坚持纯 Servlet；补充“教师审核”角色与课程模板、公告等业务。
+
+### P2 数据库设计
+
+**提示词**：
+
+> 设计 MySQL 8 数据库：用户、角色、权限、课程、任务、审核、标签、番茄钟、公告、课程模板、操作日志。任务要有 TODO/DOING/PENDING/APPROVED/REJECTED/CANCELED 状态，审核要留痕，支持软删除与分页查询。给出完整建表 SQL 和初始角色权限数据。
+
+**AI 输出**：`sql/schema.sql` 初稿，含 13 张表、索引、外键、3 角色、12 权限、20 条角色权限映射。
+
+**人工处理**：增加 `task_review.from_status/to_status`；为 `study_task` 增加 `reviewer_id/last_review_time/last_review_comment`；为旧库兼容增加 `DROP TABLE IF EXISTS task`；执行时修复外键重名问题。
+
+### P3 分层代码骨架
+
+**提示词**：
+
+> 按 com.study.common/entity/dao/service/web 分层生成代码。DAO 用 DBUtils QueryRunner 和手写 SQL，Service 用事务模板，Servlet 用 BaseServlet 统一转发。不要用 Spring。
+
+**AI 输出**：`PageResult`、`Tx`、`WebUtils`、`JsonUtils`、`DaoSupport`、11 个实体、12 个 DAO、10 个 Service、16 个 Servlet、6 个 Filter、3 个 Listener 初稿。
+
+**人工处理**：统一异常语义；补充任务归属校验、审核行锁、课程时间冲突、至少保留一名管理员等业务规则；修正 DBUtils 事务连接用法（见 D01）。
+
+### P4 前端页面
+
+**提示词**：
+
+> 用 JSP + EL + JSTL 重写全部页面，风格参考旧版但更现代。需要登录/注册、任务看板、任务列表/详情/表单、教师审核、课程表、番茄钟、统计图表、个人中心、公告，以及管理员看板、用户、角色、公告、模板、日志页面。使用统一 CSS 设计系统和 SVG 图标。
+
+**AI 输出**：`app.css` 设计系统、`app.js` 交互、27 个 JSP、2 个自定义标签、公共头尾片段。
+
+**人工处理**：调整导航与角色菜单；核对每个 Servlet 的 request 属性名；修复 EL 方法调用与 JSTL 标签路径；补充响应式断点与空状态。
+
+### P5 测试与排错
+
+**提示词**：
+
+> 打包 war，部署到本机 Tomcat 10.1，使用 HTTP 请求测试三种角色登录、任务创建/提交/审核、权限拦截、CSRF、后台 CRUD，发现 500 就查日志修复。
+
+**AI 输出**：测试脚本与请求序列、日志定位、修复建议。
+
+**人工处理**：实际执行登录与全流程请求；确认数据库写入；修复 `DaoSupport` 事务 Bug；清库重导数据并再次验证。
+
+### P6 文档
+
+**提示词**：
+
+> 编写 README、课程设计报告（JavaWeb 版）、AI 辅助说明、Git 协作说明。报告要包含需求、设计、数据库、状态机、测试与缺陷记录。
+
+**AI 输出**：四份文档初稿。
+
+**人工处理**：核对技术版本、测试数据、账号、路由与截图；删除与真实实现不符的描述；补充缺陷 D01–D04。
+
+---
+
+## 4. AI 输出内容清单
+
+| 类别 | 主要文件 | AI 参与程度 |
+| --- | --- | --- |
+| 构建 | `pom.xml`、`.gitignore` | 初稿 |
+| 数据库 | `sql/schema.sql` | 初稿 + 人工修订 |
+| 公共层 | `common/*.java` | 初稿 |
+| 实体 | `entity/*.java` | 初稿 |
+| 数据访问 | `dao/*.java` | 初稿 + 人工修复事务 |
+| 业务 | `service/*.java` | 初稿 + 人工补充规则 |
+| Web | `filter/*`、`listener/*`、`servlet/*`、`web.xml` | 初稿 |
+| 视图 | 27 个 JSP、`app.css`、`app.js`、标签文件 | 初稿 + 人工调整 |
+| 文档 | README、报告、本说明、Git 说明 | 初稿 + 人工核对 |
+
+---
+
+## 5. 人工修改、校验与调试记录
+
+### 5.1 架构与业务规则
+
+- 将 AI 最初建议的 Spring MVC 改为纯 Servlet，原因：课程明确要求 JavaWeb 基础，且本机只有 Tomcat 10.1。
+- 增加“教师”角色与审核权限，形成学生提交、教师审核的闭环。
+- 规定提交审核必须有描述或预计时长；驳回意见至少 2 字；审核使用行锁与条件更新。
+- 规定管理员不能停用自己、不能修改自己的角色，系统至少保留一名启用状态管理员。
+
+### 5.2 代码审查
+
+逐文件检查了以下高风险点：
+
+1. SQL 是否全部参数化，动态排序是否存在拼接注入。
+2. 事务内 DAO 是否传入同一个 `Connection`。
+3. 审核状态更新是否带 `WHERE status='PENDING'`。
+4. 任务编辑/删除是否校验 `student_id`。
+5. 权限过滤器是否覆盖全部敏感 URL。
+6. JSP 输出是否默认转义，表单是否携带 CSRF。
+7. 文件上传/公告内容是否存在 XSS 风险（当前公告按纯文本展示）。
+
+### 5.3 编译与部署校验
+
+- `mvn -DskipTests compile` 通过，70 个 Java 源文件。
+- `mvn -DskipTests package` 生成 `study-task.war`。
+- Tomcat 10.1.59 启动日志无异常，`AppContextListener` 成功初始化连接池与种子数据。
+- 使用 HTTP 请求验证登录、页面渲染、权限与业务流程。
+
+### 5.4 调试记录
+
+| 编号 | 问题 | 定位过程 | 修复 |
+| --- | --- | --- | --- |
+| D01 | 创建任务返回 500，日志 `QueryRunner requires a DataSource to be invoked in this way, or a Connection should be passed in` | 堆栈定位到 `DaoSupport.insert`，检查发现 `runner(connection)` 返回无 DataSource 的 QueryRunner，却调用了不带 Connection 的重载 | 所有 query/update/insert 按 `connection == null` 分支调用对应重载 |
+| D02 | 编译报 `找不到符号 BeanHandler` | 检查 import，DBUtils 1.8.1 的类位于 `handlers` 子包 | 修正 import |
+| D03 | 建表报 `Duplicate foreign key constraint name 'fk_task_course'` | 旧库残留 `task` 表，其外键名与新表冲突 | 脚本先删除旧表 |
+| D04 | `source` 导入中文路径 SQL 失败 | MySQL 客户端不支持中文路径 | 用管道导入并指定 `--default-character-set=utf8mb4` |
+| D05 | 控制台中文显示乱码 | PowerShell 解码问题，响应头与页面均为 UTF-8 | 确认页面 `Contains('管理看板')` 为真，非应用缺陷 |
+| D06 | PowerShell 跟随重定向偶发 500 | 任务已写入，直接 GET 详情正常 | 判定为测试脚本重定向时序问题，改为手动跟随 |
+
+### 5.5 测试复核
+
+- 三角色登录与角色首页跳转。
+- 27 个 JSP 页面及编辑页、详情页全部返回 200。
+- 学生创建→开始→提交→教师通过/驳回→重新开始全流程。
+- 学生越权访问后台返回 403；未登录访问任务页跳转登录；无 CSRF 的 POST 被拦截。
+- 管理员用户、角色、公告、模板、日志功能。
+- 课程冲突校验、番茄钟结算、资料与密码修改。
+
+---
+
+## 6. 结论与声明
+
+AI 在本项目中主要承担“生成初稿 + 解释报错 + 提供测试思路”的角色。系统架构、业务规则、验收标准、最终代码审查与运行验证由本人完成。AI 生成的代码并非一次可用：事务连接、依赖导入、外键冲突等问题均在实际编译与联调中暴露并修复。本说明如实记录了这些过程，未夸大 AI 能力，也未伪造测试结果。
+
+本人承诺：本项目代码与文档已理解并能独立讲解；AI 辅助内容已在本说明中披露；提交的测试结论来自本机真实运行。
+
+签名：李家俊  
+日期：2026 年 11 月 24 日
