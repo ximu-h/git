@@ -124,11 +124,11 @@ javaweb-学习任务管理系统1.1/
       │     ├─ AppContext.java          # 连接池 + DAO + Service 聚合
       │     ├─ filter/                  # Encoding/Csrf/Auth/Permission/NoCache/OperationLog
       │     ├─ listener/                # AppContextListener/SessionListener/DataInitializer
-      │     └─ servlet/                 # 16 个 Servlet 控制器
+      │     └─ servlet/                 # 17 个 Servlet 控制器 + BaseServlet
       ├─ resources/db.properties        # 数据库与连接池配置
       └─ webapp/
          ├─ WEB-INF/web.xml
-         ├─ WEB-INF/views/              # 27 个 JSP 页面与公共片段
+         ├─ WEB-INF/views/              # 27 个 JSP 页面 + 6 个公共片段
          ├─ WEB-INF/tags/               # task-card、pager 标签
          └─ assets/{css,js}             # app.css、app.js、echarts.min.js
 ```

@@ -135,11 +135,11 @@ flowchart TB
 | --- | --- |
 | `com.study.common` | 分页、事务模板、业务异常、Web 工具、密码、JSON、日期格式化 |
 | `com.study.entity` | 11 个实体类，承载表字段与展示辅助方法 |
-| `com.study.dao` | 12 个 DAO，全部使用 PreparedStatement 参数化 SQL |
+| `com.study.dao` | 13 个 DAO 类（含 `DaoSupport`、`LocalBeanProcessor` 基础设施），全部使用 PreparedStatement 参数化 SQL |
 | `com.study.service` | 认证、用户、任务、审核、课程、专注、统计、公告、日志、角色 |
 | `com.study.web.filter` | 6 个过滤器 |
 | `com.study.web.listener` | 应用上下文、会话监听、演示数据初始化 |
-| `com.study.web.servlet` | 16 个 Servlet 控制器 |
+| `com.study.web.servlet` | 17 个 Servlet 控制器 + `BaseServlet` |
 | `webapp/WEB-INF/views` | 27 个 JSP 页面与公共片段 |
 | `webapp/WEB-INF/tags` | 任务卡片、分页标签 |
 

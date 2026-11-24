@@ -50,7 +50,7 @@
 
 > 按 com.study.common/entity/dao/service/web 分层生成代码。DAO 用 DBUtils QueryRunner 和手写 SQL，Service 用事务模板，Servlet 用 BaseServlet 统一转发。不要用 Spring。
 
-**AI 输出**：`PageResult`、`Tx`、`WebUtils`、`JsonUtils`、`DaoSupport`、11 个实体、12 个 DAO、10 个 Service、16 个 Servlet、6 个 Filter、3 个 Listener 初稿。
+**AI 输出**：`PageResult`、`Tx`、`WebUtils`、`JsonUtils`、`DaoSupport`、11 个实体、13 个 DAO 类、10 个 Service、17 个 Servlet 控制器、6 个 Filter、3 个 Listener 初稿。
 
 **人工处理**：统一异常语义；补充任务归属校验、审核行锁、课程时间冲突、至少保留一名管理员等业务规则；修正 DBUtils 事务连接用法（见 D01）。
 
