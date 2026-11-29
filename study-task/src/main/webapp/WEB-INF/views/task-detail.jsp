@@ -21,6 +21,7 @@
             <div class="task-hero">
                 <div class="task-hero-meta" style="margin-top:0;">
                     <span class="pill ${task.statusClass}">${task.statusLabel}</span>
+                    <span class="pill ${task.originClass}">${task.originLabel}</span>
                     <span class="pill ${task.priorityClass}">${task.priorityLabel}优先级</span>
                     <c:if test="${task.overdue}"><span class="pill pill-high">已超时</span></c:if>
                 </div>
@@ -138,6 +139,13 @@
                             <span>${task.finishTimeText}</span>
                         </div>
                     </c:if>
+                    <c:if test="${not empty task.publisherName}">
+                        <div class="meta-row">
+                            <svg class="ico"><use href="#i-user"/></svg>
+                            <span style="flex:1;color:var(--muted);">发布人</span>
+                            <span><c:out value="${task.publisherName}"/>（${task.originLabel}）</span>
+                        </div>
+                    </c:if>
                     <c:if test="${not empty task.reviewerName}">
                         <div class="meta-row">
                             <svg class="ico"><use href="#i-teacher"/></svg>
@@ -201,8 +209,11 @@
                 </c:choose>
 
                 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
-                    <c:if test="${task.editable}">
+                    <c:if test="${task.editable and not task.teacherPublished}">
                         <a class="btn btn-sm" href="${ctx}/tasks/edit?id=${task.id}"><svg class="ico"><use href="#i-edit"/></svg>编辑</a>
+                    </c:if>
+                    <c:if test="${task.teacherPublished}">
+                        <span class="small muted" style="align-self:center;">教师发布的任务仅可执行与提交，不能编辑或删除。</span>
                     </c:if>
                     <c:if test="${task.status eq 'TODO' or task.status eq 'DOING' or task.status eq 'REJECTED'}">
                         <form method="post" action="${ctx}/tasks/cancel" data-confirm="确定取消该任务吗？">
@@ -211,7 +222,7 @@
                             <button class="btn btn-sm btn-ghost" type="submit">取消任务</button>
                         </form>
                     </c:if>
-                    <c:if test="${task.status eq 'TODO' or task.status eq 'REJECTED' or task.status eq 'CANCELED'}">
+                    <c:if test="${(task.status eq 'TODO' or task.status eq 'REJECTED' or task.status eq 'CANCELED') and not task.teacherPublished}">
                         <form method="post" action="${ctx}/tasks/delete" data-confirm="删除后不可恢复，确定删除该任务吗？">
                             <input type="hidden" name="_csrf" value="${sessionScope.csrfToken}">
                             <input type="hidden" name="id" value="${task.id}">

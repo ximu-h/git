@@ -88,6 +88,50 @@ public class NoticeDao extends DaoSupport {
         return update("DELETE FROM notice WHERE id = ?", id);
     }
 
+    /** 教师公告：只查看自己发布的公告。 */
+    public List<Notice> findPageByPublisher(long publisherId, String keyword, int offset, int size) {
+        List<Object> params = new ArrayList<>();
+        String where = buildPublisherWhere(publisherId, keyword, params);
+        params.add(size);
+        params.add(offset);
+        return queryList("""
+                SELECT n.*, u.real_name AS publisher_name
+                FROM notice n
+                LEFT JOIN sys_user u ON u.id = n.publisher_id
+                """ + where + " ORDER BY n.pinned DESC, n.create_time DESC LIMIT ? OFFSET ?",
+                Notice.class, params.toArray());
+    }
+
+    public long countByPublisher(long publisherId, String keyword) {
+        List<Object> params = new ArrayList<>();
+        String where = buildPublisherWhere(publisherId, keyword, params);
+        return queryCount("SELECT COUNT(*) FROM notice n " + where, params.toArray());
+    }
+
+    private String buildPublisherWhere(long publisherId, String keyword, List<Object> params) {
+        StringBuilder where = new StringBuilder(" WHERE n.publisher_id = ?");
+        params.add(publisherId);
+        if (keyword != null && !keyword.isBlank()) {
+            where.append(" AND (n.title LIKE ? OR n.content LIKE ?)");
+            String like = "%" + keyword.trim() + "%";
+            params.add(like);
+            params.add(like);
+        }
+        return where.toString();
+    }
+
+    public Notice findOwned(long id, long publisherId) {
+        return queryOne("""
+                SELECT n.*, u.real_name AS publisher_name
+                FROM notice n LEFT JOIN sys_user u ON u.id = n.publisher_id
+                WHERE n.id = ? AND n.publisher_id = ?
+                """, Notice.class, id, publisherId);
+    }
+
+    public int deleteOwned(long id, long publisherId) {
+        return update("DELETE FROM notice WHERE id = ? AND publisher_id = ?", id, publisherId);
+    }
+
     public long countPublished() {
         return queryCount("SELECT COUNT(*) FROM notice WHERE status = 1");
     }

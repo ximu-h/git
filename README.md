@@ -2,7 +2,7 @@
 
 > 课程设计项目：把原 Spring Boot 版本改造为 **JSP + EL + JSTL + Servlet + Service + JDBC** 的经典 JavaWeb 三层应用，覆盖用户、角色、任务、审核、课程、专注、公告、日志等真实业务，并实现完整的任务状态流转与 RBAC 权限控制。
 
-- 版本：1.2.0（JavaWeb 重构版）
+- 版本：1.3.0（JavaWeb 重构版 · 教师发布与课程管理）
 - 构建产物：`study-task.war`
 - 已验证环境：JDK 21.0.12、Maven 3.10.0、MySQL 8.0.42、Apache Tomcat 10.1.59、IntelliJ IDEA 2026.2.3
 - 部署上下文：`/study-task`
@@ -33,9 +33,9 @@
 
 | 角色 | 说明 | 主要权限 |
 | --- | --- | --- |
-| `ADMIN` 系统管理员 | 系统运行与数据维护 | 全部 12 项权限：看板、用户、角色、公告、课程模板、日志、审核、任务、课程、专注、统计、个人中心 |
-| `TEACHER` 教师 | 审核学生提交的任务 | 任务审核、统计、个人中心 |
-| `STUDENT` 学生 | 管理个人任务与课程 | 任务、课程表、番茄专注、统计、个人中心 |
+| `ADMIN` 系统管理员 | 系统运行与数据维护 | 全部 15 项权限：看板、用户、角色、公告、课程模板、日志、审核、任务、教师发布、教师公告、课程管理、课程查看、专注、统计、个人中心 |
+| `TEACHER` 教师 | 发布任务/公告、维护学生课表、审核任务 | 任务审核、课程管理、课程查看、教师发布任务、教师发布公告、统计、个人中心 |
+| `STUDENT` 学生 | 执行个人任务、只读课程表 | 个人任务、课程表查看、番茄专注、统计、个人中心 |
 
 ### 2.2 权限清单（`sys_permission`）
 
@@ -43,7 +43,8 @@
 | --- | --- | --- |
 | `task:manage` | 学习任务管理 | 任务 |
 | `task:review` | 任务审核 | 审核 |
-| `course:manage` | 课程表管理 | 课程 |
+| `course:manage` | 课程表管理（教师维护学生课表） | 课程 |
+| `course:view` | 课程表查看（学生只读） | 课程 |
 | `pomodoro:use` | 专注计时 | 专注 |
 | `stats:view` | 统计分析 | 统计 |
 | `profile:manage` | 个人中心 | 个人 |
@@ -53,20 +54,23 @@
 | `admin:course` | 课程模板管理 | 管理 |
 | `admin:log` | 操作日志查看 | 管理 |
 | `admin:dashboard` | 管理看板 | 管理 |
+| `task:publish` | 教师发布/删除任务 | 任务 |
+| `notice:publish` | 教师发布/删除公告 | 公告 |
 
 权限在 `sys_role_permission` 中维护，管理员可在“角色权限”页面按模块勾选并保存，保存后对应角色用户重新登录或刷新权限即可生效。
 
 ### 2.3 核心业务
 
 - **登录 / 注册 / 退出**：BCrypt 校验、停用账号拦截、登录后按角色跳转、登录重定向回原页面。
-- **任务全流程**：创建 → 开始 → 提交审核 → 教师通过/驳回 → 学生重新开始或撤回 → 取消/删除；每次审核写入 `task_review` 审核留痕。
-- **任务看板**：按 TODO / DOING / PENDING / REJECTED / APPROVED 五列展示，统计逾期与近期截止。
+- **任务全流程**：创建 → 开始 → 提交审核 → 教师通过/驳回 → 学生重新开始或撤回 → 取消/删除；每次审核写入 `task_review` 审核留痕。`study_task.origin` 区分学生自建（`STUDENT`）与教师发布（`TEACHER`），教师发布任务学生只能执行、提交，不能编辑或删除。
+- **教师任务发布**：教师选择学生后发布任务（`publisher_id` 记录发布人），可查看、筛选和删除自己发布的任务；学生端不显示编辑/删除入口，后端 Service 与条件 UPDATE 双重拒绝。
+- **任务看板**：按 TODO / DOING / PENDING / REJECTED / APPROVED 五列展示，统计逾期与近期截止，教师发布任务带来源标识。
 - **任务列表**：关键字、状态、课程、优先级组合筛选 + 分页。
 - **教师审核**：待审核队列、审核工作台、审核记录、通过/驳回意见、学生历史。
-- **课程表**：周视图、节次/周次、颜色标识、同一学生时间冲突校验、公共课程模板套用。
+- **课程表**：教师选择学生后增删改查其课程表（周视图、节次/周次、颜色、时间冲突校验）；学生端课程表只读，服务端拒绝学生的增删改请求。
 - **番茄专注**：15/25/45/60 分钟、服务端到期自动结算、完成时回写任务实际用时、历史记录。
 - **统计报表**：学生个人统计、教师审核统计、管理员全局统计，ECharts 饼图/折线/柱状图。
-- **公告**：管理员发布/编辑/删除/置顶，前台公告栏展示。
+- **公告**：管理员发布/编辑/删除/置顶；教师可发布、编辑、删除自己发布的公告；前台公告栏展示已发布公告。
 - **后台管理**：用户增改/停用/重置密码、角色权限矩阵、公告、课程模板、操作日志查询与清理。
 - **审计**：所有非 GET 写操作由 `OperationLogFilter` 记录操作人、模块、动作、URI、参数（密码脱敏）、IP、状态码、耗时、成功/失败。
 
@@ -98,6 +102,8 @@ stateDiagram-v2
 - 只有 `PENDING` 状态可以审核；审核使用 `SELECT ... FOR UPDATE` + 条件更新，避免两位教师重复处理同一条任务。
 - 驳回必须填写不少于 2 个字的意见。
 - 只有 `TODO / DOING / REJECTED` 可以编辑；只有 `TODO / REJECTED / CANCELED` 可以软删除。
+- 学生只能编辑/删除 `origin='STUDENT'` 的自建任务；教师发布任务（`origin='TEACHER'`）对学生只读，前端隐藏入口，后端 `updateBasic/softDelete` 的 SQL 条件再次限制。
+- 教师只能删除 `publisher_id` 等于自己的教师任务；学生课程表只读，课程增删改统一由教师端完成。
 - `APPROVED`、`CANCELED` 为终态。
 
 ---
@@ -124,11 +130,11 @@ javaweb-学习任务管理系统1.1/
       │     ├─ AppContext.java          # 连接池 + DAO + Service 聚合
       │     ├─ filter/                  # Encoding/Csrf/Auth/Permission/NoCache/OperationLog
       │     ├─ listener/                # AppContextListener/SessionListener/DataInitializer
-      │     └─ servlet/                 # 17 个 Servlet 控制器 + BaseServlet
+      │     └─ servlet/                 # 20 个 Servlet 控制器 + BaseServlet（含 3 个教师端控制器）
       ├─ resources/db.properties        # 数据库与连接池配置
       └─ webapp/
          ├─ WEB-INF/web.xml
-         ├─ WEB-INF/views/              # 27 个 JSP 页面 + 6 个公共片段
+         ├─ WEB-INF/views/              # 33 个 JSP 页面 + 6 个公共片段（含 teacher/ 教师端 6 页）
          ├─ WEB-INF/tags/               # task-card、pager 标签
          └─ assets/{css,js}             # app.css、app.js、echarts.min.js
 ```
@@ -151,7 +157,9 @@ javaweb-学习任务管理系统1.1/
 mysql -uroot -p < study-task/sql/schema.sql
 ```
 
-脚本会重建 `study_task` 库及 13 张表，并写入 3 个角色、12 项权限、20 条角色权限映射。
+脚本会重建 `study_task` 库及 13 张表，并写入 3 个角色、15 项权限、27 条角色权限映射。
+
+> 从 1.2.0 升级到 1.3.0 时，可执行 `study-task/sql/upgrade_v1.3_teacher_permissions.sql`，它只新增 `publisher_id`、`origin` 字段和教师发布/公告/课程查看权限，不清空已有数据。全新安装直接执行 `schema.sql` 即可。
 
 > 首次启动应用时，`DataInitializer` 会自动写入 5 个演示账号、课程、标签、9 条任务、审核记录、专注记录、公告和课程模板（仅当 `sys_user` 为空时执行）。
 
@@ -242,6 +250,13 @@ mvn clean package
 | 教师审核通过 / 驳回，学生查看审核意见 | 通过 |
 | 驳回后重新开始、重新提交 | 通过 |
 | 越权访问 `/admin/users`（学生） | 403 |
+| 学生访问 `/teacher/tasks` 教师端 | 403 |
+| 教师发布任务 → 学生端无编辑/删除入口 | 通过 |
+| 学生直接 POST 编辑/删除教师任务 | 被 Service 拒绝，任务不变 |
+| 学生直接 POST `/courses/save` | 403，课程表保持只读 |
+| 教师发布/删除任务、发布/删除公告 | 通过 |
+| 教师选择学生新增/删除课程 | 通过，学生端同步只读显示 |
+| 教师发布任务 → 学生开始/提交 → 教师审核通过 | 通过 |
 | 未登录访问 `/tasks` | 302 跳转登录 |
 | 缺少 CSRF Token 的 POST | 被拦截 |
 | 管理员新增用户、停用/启用、重置密码 | 通过 |
@@ -278,6 +293,9 @@ mvn clean package
 **Q6：IDEA 的 Application context 显示 `/study_task`，和文档中的 `/study-task` 不一致？**
 两者都能运行，代码中的链接均使用 `request.contextPath` 动态拼接。为与本文档、截图和演示地址一致，建议在 IDEA 的 Tomcat 部署页把 Application context 改为 `/study-task`，访问 `http://localhost:8080/study-task/`。
 
+**Q7：升级后教师端 403，或启动报 `Unknown column 'publisher_id'`？**
+说明数据库还是 1.2.0 结构。请执行 `study-task/sql/upgrade_v1.3_teacher_permissions.sql`（会保留原数据并补齐 13-15 号权限），退出后重新登录教师账号，使 Session 中的权限集合刷新。全新安装直接执行 `schema.sql` 即可。
+
 ---
 
 ## 11. 文档索引
@@ -291,5 +309,6 @@ mvn clean package
 
 ## 12. 版本说明
 
+- 1.3.0：新增教师端任务发布/删除、教师公告管理、教师维护学生课程表；`study_task` 增加 `publisher_id`/`origin`，学生只能编辑自建任务、课程表改为只读；新增 `task:publish`、`notice:publish`、`course:view` 权限并按角色重新映射。
 - 1.2.0：Spring Boot + MyBatis-Plus + Thymeleaf 版本整体重写为 JSP + Servlet + Service + JDBC（DBUtils/DBCP2），新增 RBAC、任务审核状态机、操作日志、CSRF 与统计报表。
 - 1.1.x：旧版个人学习任务管理（已归档于 `_backup`，不参与本次构建）。

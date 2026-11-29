@@ -6,6 +6,7 @@
     <div class="task-card-meta">
         <span class="pill ${task.statusClass}">${task.statusLabel}</span>
         <span class="pill ${task.priorityClass}">${task.priorityLabel}优先</span>
+        <c:if test="${task.teacherPublished}"><span class="pill pill-pending">教师发布</span></c:if>
         <c:if test="${not empty task.planDateText}">
             <span><svg class="ico"><use href="#i-calendar"/></svg>${task.planDateText}</span>
         </c:if>

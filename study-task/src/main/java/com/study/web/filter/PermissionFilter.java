@@ -29,9 +29,12 @@ public class PermissionFilter implements Filter {
         RULES.put("/admin/notices", "admin:notice");
         RULES.put("/admin/templates", "admin:course");
         RULES.put("/admin/logs", "admin:log");
+        RULES.put("/teacher/tasks", "task:publish");
+        RULES.put("/teacher/courses", "course:manage");
+        RULES.put("/teacher/notices", "notice:publish");
         RULES.put("/review", "task:review");
         RULES.put("/tasks", "task:manage");
-        RULES.put("/courses", "course:manage");
+        RULES.put("/courses", "course:view");
         RULES.put("/pomodoro", "pomodoro:use");
         RULES.put("/stats", "stats:view");
         RULES.put("/profile", "profile:manage");

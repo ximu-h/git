@@ -14,16 +14,19 @@ import javax.sql.DataSource;
 public class TaskDao extends DaoSupport {
 
     private static final String BASE_SELECT = """
-            SELECT t.id, t.student_id, t.course_id, t.title, t.description, t.priority, t.status,
-                   t.plan_date, t.due_time, t.estimate_min, t.actual_min, t.submit_time,
-                   t.finish_time, t.reviewer_id, t.last_review_time, t.last_review_comment,
-                   t.deleted, t.create_time, t.update_time,
+            SELECT t.id, t.student_id, t.publisher_id, t.origin, t.course_id, t.title, t.description,
+                   t.priority, t.status, t.plan_date, t.due_time, t.estimate_min, t.actual_min,
+                   t.submit_time, t.finish_time, t.reviewer_id, t.last_review_time,
+                   t.last_review_comment, t.deleted, t.create_time, t.update_time,
                    s.real_name AS student_name, s.student_no AS student_no,
-                   c.name AS course_name, rv.real_name AS reviewer_name
+                   c.name AS course_name, rv.real_name AS reviewer_name,
+                   p.real_name AS publisher_name, pr.code AS publisher_role
             FROM study_task t
             JOIN sys_user s ON s.id = t.student_id
             LEFT JOIN course c ON c.id = t.course_id
             LEFT JOIN sys_user rv ON rv.id = t.reviewer_id
+            LEFT JOIN sys_user p ON p.id = t.publisher_id
+            LEFT JOIN sys_role pr ON pr.id = p.role_id
             """;
 
     public TaskDao(DataSource dataSource) {
@@ -159,13 +162,13 @@ public class TaskDao extends DaoSupport {
 
     public long insert(Connection connection, StudyTask task) {
         String sql = """
-                INSERT INTO study_task (student_id, course_id, title, description, priority, status,
-                                        plan_date, due_time, estimate_min, actual_min, deleted)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 0)
+                INSERT INTO study_task (student_id, publisher_id, origin, course_id, title, description,
+                                        priority, status, plan_date, due_time, estimate_min, actual_min, deleted)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 0)
                 """;
-        return insert(connection, sql, task.getStudentId(), task.getCourseId(), task.getTitle(),
-                task.getDescription(), task.getPriority(), task.getStatus(), task.getPlanDate(),
-                task.getDueTime(), task.getEstimateMin());
+        return insert(connection, sql, task.getStudentId(), task.getPublisherId(), task.getOrigin(),
+                task.getCourseId(), task.getTitle(), task.getDescription(), task.getPriority(),
+                task.getStatus(), task.getPlanDate(), task.getDueTime(), task.getEstimateMin());
     }
 
     public long insert(StudyTask task) {
@@ -178,6 +181,7 @@ public class TaskDao extends DaoSupport {
                    SET course_id = ?, title = ?, description = ?, priority = ?,
                        plan_date = ?, due_time = ?, estimate_min = ?
                  WHERE id = ? AND student_id = ? AND deleted = 0
+                   AND origin = 'STUDENT'
                    AND status IN ('TODO', 'DOING', 'REJECTED')
                 """;
         return update(sql, task.getCourseId(), task.getTitle(), task.getDescription(),
@@ -245,8 +249,60 @@ public class TaskDao extends DaoSupport {
         return update("""
                 UPDATE study_task SET deleted = 1
                  WHERE id = ? AND student_id = ? AND deleted = 0
+                   AND origin = 'STUDENT'
                    AND status IN ('TODO', 'REJECTED', 'CANCELED')
                 """, id, studentId);
+    }
+
+    /** 教师删除自己发布的任务。 */
+    public int softDeleteByPublisher(long id, long publisherId) {
+        return update("""
+                UPDATE study_task SET deleted = 1
+                 WHERE id = ? AND publisher_id = ? AND origin = 'TEACHER' AND deleted = 0
+                """, id, publisherId);
+    }
+
+    /** 教师发布任务列表。 */
+    public List<StudyTask> findPublishedPage(long publisherId, String keyword, Long studentId,
+                                             String status, int offset, int size) {
+        List<Object> params = new ArrayList<>();
+        String where = buildPublishedWhere(publisherId, keyword, studentId, status, params);
+        params.add(size);
+        params.add(offset);
+        return queryList(BASE_SELECT + where + """
+                 ORDER BY FIELD(t.status, 'PENDING', 'DOING', 'REJECTED', 'TODO', 'APPROVED', 'CANCELED'),
+                          t.create_time DESC
+                 LIMIT ? OFFSET ?
+                """, StudyTask.class, params.toArray());
+    }
+
+    public long countPublishedPage(long publisherId, String keyword, Long studentId, String status) {
+        List<Object> params = new ArrayList<>();
+        String where = buildPublishedWhere(publisherId, keyword, studentId, status, params);
+        return queryCount("SELECT COUNT(*) FROM study_task t " + where, params.toArray());
+    }
+
+    private String buildPublishedWhere(long publisherId, String keyword, Long studentId,
+                                       String status, List<Object> params) {
+        StringBuilder where = new StringBuilder("""
+                 WHERE t.deleted = 0 AND t.origin = 'TEACHER' AND t.publisher_id = ?
+                """);
+        params.add(publisherId);
+        if (keyword != null && !keyword.isBlank()) {
+            where.append(" AND (t.title LIKE ? OR t.description LIKE ?)");
+            String like = "%" + keyword.trim() + "%";
+            params.add(like);
+            params.add(like);
+        }
+        if (studentId != null && studentId > 0) {
+            where.append(" AND t.student_id = ?");
+            params.add(studentId);
+        }
+        if (status != null && !status.isBlank()) {
+            where.append(" AND t.status = ?");
+            params.add(status);
+        }
+        return where.toString();
     }
 
     public int addActualMinutes(Connection connection, long taskId, int minutes) {

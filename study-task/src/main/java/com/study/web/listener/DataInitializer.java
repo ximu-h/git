@@ -185,11 +185,11 @@ public final class DataInitializer {
                                 LocalDateTime finishTime, Long reviewerId, String reviewComment,
                                 LocalDateTime reviewTime) throws SQLException {
             return insert("""
-                    INSERT INTO study_task (student_id, course_id, title, description, priority, status,
-                                            plan_date, due_time, estimate_min, actual_min, submit_time,
+                    INSERT INTO study_task (student_id, publisher_id, origin, course_id, title, description,
+                                            priority, status, plan_date, due_time, estimate_min, actual_min, submit_time,
                                             finish_time, reviewer_id, last_review_comment, last_review_time)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                    """, studentId, courseId, title, description, priority, status, planDate,
+                    VALUES (?, ?, 'STUDENT', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """, studentId, studentId, courseId, title, description, priority, status, planDate,
                     dueTime, estimateMin, actualMin, submitTime, finishTime, reviewerId,
                     reviewComment, reviewTime);
         }

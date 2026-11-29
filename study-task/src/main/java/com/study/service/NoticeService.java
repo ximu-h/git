@@ -33,6 +33,23 @@ public class NoticeService {
         return noticeDao.findById(id);
     }
 
+    public PageResult<Notice> pageByPublisher(long publisherId, String keyword, int page, int size) {
+        int safePage = Math.max(page, 1);
+        long total = noticeDao.countByPublisher(publisherId, keyword);
+        return PageResult.of(noticeDao.findPageByPublisher(publisherId, keyword,
+                (safePage - 1) * size, size), total, safePage, size);
+    }
+
+    public Notice findOwned(long id, long publisherId) {
+        return noticeDao.findOwned(id, publisherId);
+    }
+
+    public void deleteOwned(long id, long publisherId) {
+        if (noticeDao.deleteOwned(id, publisherId) == 0) {
+            throw new BusinessException("公告不存在或不是由你发布");
+        }
+    }
+
     public void save(Long id, String title, String content, String type, boolean pinned,
                      boolean published, long publisherId) {
         String safeTitle = title == null ? "" : title.trim();

@@ -36,10 +36,14 @@
                 <c:when test="${sessionScope.loginUser.teacher}">
                     <a class="${nav eq 'review' ? 'active' : ''}" href="${ctx}/review">
                         <svg class="ico"><use href="#i-clipboard"/></svg><span>审核工作台</span></a>
-                    <a class="${nav eq 'review-list' ? 'active' : ''}" href="${ctx}/review/list">
-                        <svg class="ico"><use href="#i-list"/></svg><span>审核记录</span></a>
+                    <a class="${nav eq 'teacher-tasks' ? 'active' : ''}" href="${ctx}/teacher/tasks">
+                        <svg class="ico"><use href="#i-target"/></svg><span>任务发布</span></a>
+                    <a class="${nav eq 'teacher-courses' ? 'active' : ''}" href="${ctx}/teacher/courses">
+                        <svg class="ico"><use href="#i-calendar"/></svg><span>课程管理</span></a>
                     <a class="${nav eq 'stats' ? 'active' : ''}" href="${ctx}/stats">
                         <svg class="ico"><use href="#i-chart"/></svg><span>数据统计</span></a>
+                    <a class="${nav eq 'teacher-notices' ? 'active' : ''}" href="${ctx}/teacher/notices">
+                        <svg class="ico"><use href="#i-bell"/></svg><span>公告管理</span></a>
                 </c:when>
                 <c:otherwise>
                     <a class="${nav eq 'board' ? 'active' : ''}" href="${ctx}/tasks">

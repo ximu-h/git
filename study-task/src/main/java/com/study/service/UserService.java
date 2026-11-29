@@ -42,6 +42,12 @@ public class UserService {
         return roleDao.findAll();
     }
 
+    public List<User> students() {
+        List<User> students = userDao.findActiveStudents();
+        students.forEach(user -> user.setPassword(null));
+        return students;
+    }
+
     public void updateProfile(long userId, String realName, String studentNo, String email, String phone) {
         if (realName == null || realName.trim().length() < 2) {
             throw new BusinessException("姓名至少 2 个字");

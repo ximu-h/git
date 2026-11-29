@@ -17,6 +17,8 @@ public class StudyTask implements Serializable {
 
     private Long id;
     private Long studentId;
+    private Long publisherId;
+    private String origin;
     private Long courseId;
     private String title;
     private String description;
@@ -40,7 +42,22 @@ public class StudyTask implements Serializable {
     private String studentNo;
     private String courseName;
     private String reviewerName;
+    private String publisherName;
+    private String publisherRole;
     private Long tagCount;
+
+    /** 教师发布的任务，学生只能执行与提交，不能编辑或删除。 */
+    public boolean isTeacherPublished() {
+        return "TEACHER".equals(origin);
+    }
+
+    public String getOriginLabel() {
+        return isTeacherPublished() ? "教师发布" : "学生自建";
+    }
+
+    public String getOriginClass() {
+        return isTeacherPublished() ? "pill-pending" : "pill-todo";
+    }
 
     public String getStatusLabel() {
         if (status == null) {
@@ -168,6 +185,22 @@ public class StudyTask implements Serializable {
 
     public void setStudentId(Long studentId) {
         this.studentId = studentId;
+    }
+
+    public Long getPublisherId() {
+        return publisherId;
+    }
+
+    public void setPublisherId(Long publisherId) {
+        this.publisherId = publisherId;
+    }
+
+    public String getOrigin() {
+        return origin;
+    }
+
+    public void setOrigin(String origin) {
+        this.origin = origin;
     }
 
     public Long getCourseId() {
@@ -336,6 +369,22 @@ public class StudyTask implements Serializable {
 
     public void setReviewerName(String reviewerName) {
         this.reviewerName = reviewerName;
+    }
+
+    public String getPublisherName() {
+        return publisherName;
+    }
+
+    public void setPublisherName(String publisherName) {
+        this.publisherName = publisherName;
+    }
+
+    public String getPublisherRole() {
+        return publisherRole;
+    }
+
+    public void setPublisherRole(String publisherRole) {
+        this.publisherRole = publisherRole;
     }
 
     public Long getTagCount() {

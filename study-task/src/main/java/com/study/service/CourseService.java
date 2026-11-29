@@ -65,6 +65,17 @@ public class CourseService {
         }
     }
 
+    /** 教师维护学生课程表：可删除任意学生的课程。 */
+    public void deleteAsTeacher(long id) {
+        Course course = courseDao.findById(id);
+        if (course == null) {
+            throw new BusinessException("课程不存在", 404);
+        }
+        if (courseDao.delete(id, course.getStudentId()) == 0) {
+            throw new BusinessException("课程删除失败，请刷新后重试");
+        }
+    }
+
     public List<CourseTemplate> templates() {
         return templateDao.findAll();
     }

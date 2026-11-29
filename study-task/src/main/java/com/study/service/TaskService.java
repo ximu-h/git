@@ -87,6 +87,8 @@ public class TaskService {
                        List<Long> tagIds) {
         StudyTask task = new StudyTask();
         task.setStudentId(studentId);
+        task.setPublisherId(studentId);
+        task.setOrigin("STUDENT");
         task.setTitle(requireTitle(title));
         task.setDescription(blankToNull(description));
         task.setPriority(requirePriority(priority));
@@ -102,10 +104,46 @@ public class TaskService {
         });
     }
 
+    /** 教师面向指定学生发布任务，学生只能执行、提交，不能编辑或删除。 */
+    public long publish(long teacherId, long studentId, String title, String description, String priority,
+                        Long courseId, LocalDate planDate, LocalDateTime dueTime, Integer estimateMin) {
+        StudyTask task = new StudyTask();
+        task.setStudentId(studentId);
+        task.setPublisherId(teacherId);
+        task.setOrigin("TEACHER");
+        task.setTitle(requireTitle(title));
+        task.setDescription(blankToNull(description));
+        task.setPriority(requirePriority(priority));
+        task.setStatus("TODO");
+        task.setCourseId(validCourse(courseId, studentId));
+        task.setPlanDate(planDate == null ? LocalDate.now() : planDate);
+        task.setDueTime(dueTime);
+        task.setEstimateMin(normalizeEstimate(estimateMin));
+        return Tx.run(dataSource, connection -> taskDao.insert(connection, task));
+    }
+
+    public PageResult<StudyTask> publishedPage(long teacherId, String keyword, Long studentId,
+                                               String status, int page, int size) {
+        int safePage = Math.max(page, 1);
+        String safeStatus = allowedStatus(status) ? status : null;
+        long total = taskDao.countPublishedPage(teacherId, keyword, studentId, safeStatus);
+        return PageResult.of(taskDao.findPublishedPage(teacherId, keyword, studentId, safeStatus,
+                (safePage - 1) * size, size), total, safePage, size);
+    }
+
+    public void deletePublished(long taskId, long teacherId) {
+        if (taskDao.softDeleteByPublisher(taskId, teacherId) == 0) {
+            throw new BusinessException("任务不存在或不是由你发布");
+        }
+    }
+
     public void update(long taskId, long studentId, String title, String description, String priority,
                        Long courseId, LocalDate planDate, LocalDateTime dueTime, Integer estimateMin,
                        List<Long> tagIds) {
         StudyTask existing = findOwned(taskId, studentId);
+        if (existing.isTeacherPublished()) {
+            throw new BusinessException("该任务由教师发布，学生不能编辑");
+        }
         if (!existing.isEditable()) {
             throw new BusinessException("当前状态（" + existing.getStatusLabel() + "）不允许编辑任务");
         }
@@ -155,7 +193,10 @@ public class TaskService {
     }
 
     public void delete(long taskId, long studentId) {
-        findOwned(taskId, studentId);
+        StudyTask task = findOwned(taskId, studentId);
+        if (task.isTeacherPublished()) {
+            throw new BusinessException("该任务由教师发布，学生不能删除");
+        }
         int rows = taskDao.softDelete(taskId, studentId);
         if (rows == 0) {
             throw new BusinessException("只有待办、已驳回或已取消的任务可以删除");

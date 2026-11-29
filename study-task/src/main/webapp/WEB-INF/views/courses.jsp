@@ -9,10 +9,10 @@
     <div>
         <div class="eyebrow">WEEKLY SCHEDULE</div>
         <h1>课程表</h1>
-        <p class="sub">按周维护课程安排，新建任务时可直接关联课程。</p>
+        <p class="sub">课程表由教师统一维护，学生只读；新建任务时仍可关联课程。</p>
     </div>
     <div class="page-actions">
-        <a class="btn btn-primary" href="${ctx}/courses/new"><svg class="ico"><use href="#i-plus"/></svg>添加课程</a>
+        <span class="pill pill-pending"><svg class="ico"><use href="#i-lock"/></svg>只读</span>
     </div>
 </div>
 
@@ -45,14 +45,6 @@
                                             <c:out value="${empty c.location ? '地点待定' : c.location}"/>
                                             <c:if test="${not empty c.teacher}"> · <c:out value="${c.teacher}"/></c:if>
                                         </div>
-                                        <div class="course-actions">
-                                            <a class="btn btn-sm btn-ghost" href="${ctx}/courses/edit?id=${c.id}">编辑</a>
-                                            <form method="post" action="${ctx}/courses/delete" data-confirm="确定删除课程「${fn:escapeXml(c.name)}」吗？关联任务的课程会被清空。">
-                                                <input type="hidden" name="_csrf" value="${sessionScope.csrfToken}">
-                                                <input type="hidden" name="id" value="${c.id}">
-                                                <button class="btn btn-sm btn-danger" type="submit">删除</button>
-                                            </form>
-                                        </div>
                                     </div>
                                 </c:forEach>
                             </c:otherwise>
@@ -68,44 +60,25 @@
     <div class="panel">
         <div class="panel-head">
             <div>
-                <h3 class="section-title" style="margin:0;"><svg class="ico"><use href="#i-layers"/></svg>课程模板</h3>
-                <p class="panel-sub">管理员维护的公共课程，可一键套用到自己的课表。</p>
+                <h3 class="section-title" style="margin:0;"><svg class="ico"><use href="#i-lock"/></svg>课表维护说明</h3>
+                <p class="panel-sub">学生账号不能新增、编辑或删除课程。</p>
             </div>
         </div>
         <div class="panel-body">
-            <c:choose>
-                <c:when test="${empty templates}">
-                    <p class="small muted">暂无公共课程模板。</p>
-                </c:when>
-                <c:otherwise>
-                    <div class="template-list">
-                        <c:forEach var="tpl" items="${templates}">
-                            <div class="template-card">
-                                <div style="min-width:0;">
-                                    <div class="name"><c:out value="${tpl.name}"/></div>
-                                    <div class="meta">${tpl.dayText} ${tpl.sectionText} · <c:out value="${empty tpl.teacher ? '教师待定' : tpl.teacher}"/></div>
-                                </div>
-                                <form method="post" action="${ctx}/courses/apply-template">
-                                    <input type="hidden" name="_csrf" value="${sessionScope.csrfToken}">
-                                    <input type="hidden" name="templateId" value="${tpl.id}">
-                                    <button class="btn btn-sm" type="submit">套用</button>
-                                </form>
-                            </div>
-                        </c:forEach>
-                    </div>
-                </c:otherwise>
-            </c:choose>
+            <div class="help-box">
+                <strong>课程由教师维护</strong><br>
+                任课教师会在“课程管理”中为每位学生维护课程表，学生端只读展示。<br><br>
+                <strong>需要调整？</strong><br>
+                如课程时间、地点有误，请联系任课教师在教师端修改。
+            </div>
         </div>
     </div>
 
     <aside class="panel">
-        <div class="panel-head"><h3 class="section-title" style="margin:0;">使用说明</h3></div>
+        <div class="panel-head"><h3 class="section-title" style="margin:0;">关联任务</h3></div>
         <div class="panel-body">
             <div class="help-box">
-                <strong>课程冲突校验</strong><br>
-                同一星期、同一时间段内不能安排两门课程，保存时会自动检查。<br><br>
-                <strong>关联任务</strong><br>
-                在任务表单中选择课程后，任务详情会显示课程名称，便于按课程复盘学习投入。
+                新建个人任务时可选择已关联课程，任务详情会显示课程名称，便于按课程复盘学习投入。
             </div>
             <a class="btn btn-block" style="margin-top:14px;" href="${ctx}/tasks/new">
                 <svg class="ico"><use href="#i-plus"/></svg>基于课程创建任务

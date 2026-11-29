@@ -80,7 +80,10 @@
                         <tr>
                             <td>
                                 <a class="cell-title" href="${ctx}/tasks/detail?id=${t.id}"><c:out value="${t.title}"/></a>
-                                <div class="cell-sub"><c:out value="${empty t.courseName ? '未关联课程' : t.courseName}"/></div>
+                                <div class="cell-sub">
+                                    <c:if test="${t.teacherPublished}"><span class="pill pill-pending" style="margin-right:6px;">教师发布</span></c:if>
+                                    <c:out value="${empty t.courseName ? '未关联课程' : t.courseName}"/>
+                                </div>
                             </td>
                             <td><span class="pill ${t.statusClass}">${t.statusLabel}</span></td>
                             <td><span class="pill ${t.priorityClass}">${t.priorityLabel}</span></td>
@@ -90,7 +93,7 @@
                             <td>
                                 <div class="actions">
                                     <a class="btn btn-sm" href="${ctx}/tasks/detail?id=${t.id}">详情</a>
-                                    <c:if test="${t.editable}">
+                                    <c:if test="${t.editable and not t.teacherPublished}">
                                         <a class="btn btn-sm btn-ghost" href="${ctx}/tasks/edit?id=${t.id}">编辑</a>
                                     </c:if>
                                 </div>

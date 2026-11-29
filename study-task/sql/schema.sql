@@ -128,6 +128,8 @@ CREATE TABLE course_template (
 CREATE TABLE study_task (
     id                  BIGINT       NOT NULL AUTO_INCREMENT COMMENT '任务主键',
     student_id          BIGINT       NOT NULL COMMENT '任务所属学生',
+    publisher_id        BIGINT       NULL COMMENT '发布人：学生自建或教师发布',
+    origin              VARCHAR(16)  NOT NULL DEFAULT 'STUDENT' COMMENT '任务来源：STUDENT/TEACHER',
     course_id           BIGINT       NULL COMMENT '关联课程，可为空',
     title               VARCHAR(120) NOT NULL COMMENT '任务标题',
     description         TEXT         NULL COMMENT '任务说明',
@@ -147,10 +149,12 @@ CREATE TABLE study_task (
     update_time         DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
     KEY idx_task_student (student_id, status),
+    KEY idx_task_publisher (publisher_id, origin),
     KEY idx_task_status (status),
     KEY idx_task_course (course_id),
     KEY idx_task_reviewer (reviewer_id),
     CONSTRAINT fk_task_student FOREIGN KEY (student_id) REFERENCES sys_user (id) ON DELETE CASCADE,
+    CONSTRAINT fk_task_publisher FOREIGN KEY (publisher_id) REFERENCES sys_user (id) ON DELETE SET NULL,
     CONSTRAINT fk_task_course FOREIGN KEY (course_id) REFERENCES course (id) ON DELETE SET NULL,
     CONSTRAINT fk_task_reviewer FOREIGN KEY (reviewer_id) REFERENCES sys_user (id) ON DELETE SET NULL
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT = '学习任务表';
@@ -253,8 +257,8 @@ CREATE TABLE operation_log (
 -- -------------------------------------------------------------
 INSERT INTO sys_role (id, code, name, description) VALUES
     (1, 'ADMIN', '系统管理员', '管理用户、角色权限、公告、课程模板与操作日志'),
-    (2, 'TEACHER', '教师', '审核学生提交的学习任务，查看审核统计'),
-    (3, 'STUDENT', '学生', '管理个人课程、学习任务、专注记录与统计');
+    (2, 'TEACHER', '教师', '发布并删除学习任务和公告，维护学生课程表，审核学生提交'),
+    (3, 'STUDENT', '学生', '管理个人学习任务、专注记录与统计，课程表只读');
 
 INSERT INTO sys_permission (id, code, name, module) VALUES
     (1, 'task:manage', '学习任务管理', '任务'),
@@ -268,16 +272,20 @@ INSERT INTO sys_permission (id, code, name, module) VALUES
     (9, 'admin:notice', '公告管理', '管理'),
     (10, 'admin:course', '课程模板管理', '管理'),
     (11, 'admin:log', '操作日志查看', '管理'),
-    (12, 'admin:dashboard', '管理看板', '管理');
+    (12, 'admin:dashboard', '管理看板', '管理'),
+    (13, 'task:publish', '教师发布任务', '任务'),
+    (14, 'notice:publish', '教师发布公告', '公告'),
+    (15, 'course:view', '课程表查看', '课程');
 
 INSERT INTO sys_role_permission (role_id, permission_id) VALUES
     -- 管理员：全部权限
     (1, 1), (1, 2), (1, 3), (1, 4), (1, 5), (1, 6),
     (1, 7), (1, 8), (1, 9), (1, 10), (1, 11), (1, 12),
-    -- 教师：审核、统计、个人中心
-    (2, 2), (2, 5), (2, 6),
-    -- 学生：任务、课程、专注、统计、个人中心
-    (3, 1), (3, 3), (3, 4), (3, 5), (3, 6);
+    (1, 13), (1, 14), (1, 15),
+    -- 教师：审核、发布任务/公告、维护课程、统计、个人中心
+    (2, 2), (2, 3), (2, 5), (2, 6), (2, 13), (2, 14), (2, 15),
+    -- 学生：个人任务、专注、统计、个人中心；课程表只读
+    (3, 1), (3, 4), (3, 5), (3, 6), (3, 15);
 
 -- 完成
 SELECT '数据库 study_task 初始化完成' AS message;

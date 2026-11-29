@@ -77,6 +77,11 @@ public class TaskServlet extends BaseServlet {
         if (id != null) {
             TaskService.TaskDetail detail = app().tasks().detailForStudent(id, user.getId());
             task = detail.task();
+            if (task.isTeacherPublished()) {
+                flash(req, "error", "该任务由教师发布，学生不能编辑");
+                redirect(req, resp, "/tasks/detail?id=" + id);
+                return;
+            }
             if (!task.isEditable()) {
                 flash(req, "error", "当前状态不允许编辑该任务");
                 redirect(req, resp, "/tasks/detail?id=" + id);
