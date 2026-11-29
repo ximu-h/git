@@ -267,6 +267,8 @@ mvn clean package
 **Q3：中文乱码？**
 确认数据库、连接串（`characterEncoding=UTF-8`）、JSP 页面均为 UTF-8；Tomcat 启动参数可加 `-Dfile.encoding=UTF-8`。
 
+如果只有页头、侧栏等公共片段乱码，而用户姓名、任务标题等数据库内容正常，说明 `.jspf` 静态包含片段被按 ISO-8859-1 读取。本项目已在 `web.xml` 的 `jsp-config` 和公共片段中声明 UTF-8；若仍出现，停止 Tomcat 后删除其 `work\Catalina\localhost\study_task` 目录（JSP 编译缓存）再重新启动。
+
 **Q4：IDEA 中 Artifact 找不到？**
 先执行一次 Maven `clean package`，或在 `Project Structure → Artifacts` 中新增 `study-task:war exploded`。
 
