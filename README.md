@@ -258,6 +258,9 @@ mvn clean package
 **Q1：启动报“数据库未初始化，请先执行 sql/schema.sql”？**
 先执行 `study-task/sql/schema.sql`，并确认连接的是 `study_task` 库。
 
+**Q1-1：IDEA 启动报“一个或多个 listeners 启动失败”，日志含 `Table 'study_task.sys_role' doesn't exist`？**
+说明当前 `study_task` 库不是本项目的 13 张表结构（常见原因是运行了旧的 Spring Boot 项目，或恢复了旧数据库）。重新执行 `study-task/sql/schema.sql` 后，在 IDEA 中停止并重新运行 Tomcat；应用首次启动会自动写入 5 个演示账号。不要同时让旧项目连接同一个 `study_task` 库。
+
 **Q2：页面 500，日志提示 `jakarta/servlet` 找不到？**
 使用了 Tomcat 8.5/9。请换 Tomcat 10.1，或按第 1 节说明迁移到 `javax.*`。
 
@@ -269,6 +272,9 @@ mvn clean package
 
 **Q5：端口 8080 被占用？**
 修改 Tomcat Connector 端口或 IDEA 中 Tomcat HTTP port。
+
+**Q6：IDEA 的 Application context 显示 `/study_task`，和文档中的 `/study-task` 不一致？**
+两者都能运行，代码中的链接均使用 `request.contextPath` 动态拼接。为与本文档、截图和演示地址一致，建议在 IDEA 的 Tomcat 部署页把 Application context 改为 `/study-task`，访问 `http://localhost:8080/study-task/`。
 
 ---
 
