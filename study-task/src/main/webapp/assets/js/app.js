@@ -73,6 +73,23 @@
         window.setInterval(tick, 500);
     }
 
+    /* 自定义专注时长：输入时同步圆环预览 */
+    var durationInput = document.getElementById("durationMin");
+    if (durationInput) {
+        var previewDigits = document.getElementById("timerDigits");
+        var previewLabel = document.getElementById("timerLabel");
+        var previewDuration = function () {
+            var value = parseInt(durationInput.value, 10);
+            if (isNaN(value) || value < 1 || value > 99) { return; }
+            if (previewDigits) {
+                previewDigits.textContent = (value < 10 ? "0" + value : "" + value) + ":00";
+            }
+            if (previewLabel) { previewLabel.textContent = "准备好后开始专注"; }
+        };
+        durationInput.addEventListener("input", previewDuration);
+        previewDuration();
+    }
+
     /* 图表统一初始化 */
     window.studyCharts = window.studyCharts || [];
     window.studyPalette = ["#4f46e5", "#0ea5e9", "#10b981", "#f59e0b", "#ef4444", "#8b5cf6", "#14b8a6", "#64748b"];

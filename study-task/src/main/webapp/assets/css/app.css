@@ -442,6 +442,9 @@ ul { margin: 0; padding: 0; list-style: none; }
 .focus-actions .btn-primary { background: #fff; border-color: #fff; color: #312e81; }
 .focus-actions .btn-primary:hover { background: #eef2ff; color: #312e81; }
 .focus-note { text-align: center; color: rgba(255, 255, 255, .5); font-size: 11px; margin-top: 14px; }
+.duration-input { display: flex; align-items: center; gap: 10px; }
+.duration-input .input { width: 132px; height: 44px; font-size: 20px; font-weight: 750; text-align: center; letter-spacing: .5px; }
+.duration-unit { font-size: 13px; font-weight: 650; color: var(--muted); }
 .duration-opts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
 .duration-opt { position: relative; }
 .duration-opt input { position: absolute; opacity: 0; pointer-events: none; }

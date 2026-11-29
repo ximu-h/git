@@ -41,8 +41,8 @@ public class PomodoroService {
 
     public PomodoroSession start(long userId, Long taskId, Integer durationMin) {
         int minutes = durationMin == null ? 25 : durationMin;
-        if (minutes < 5 || minutes > 180) {
-            throw new BusinessException("专注时长需在 5-180 分钟之间");
+        if (minutes < 1 || minutes > 99) {
+            throw new BusinessException("专注时长需在 1-99 分钟之间");
         }
         if (pomodoroDao.findRunning(userId) != null) {
             throw new BusinessException("已有进行中的专注，请先结束或取消");

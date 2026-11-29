@@ -8,7 +8,7 @@
     <div>
         <div class="eyebrow">FOCUS TIMER</div>
         <h1>番茄专注</h1>
-        <p class="sub">用一段不被打扰的时间推进任务，专注时长会自动记入任务实际投入。</p>
+        <p class="sub">自定义 1–99 分钟专注，完成后自动记入学习统计与关联任务的实际投入。</p>
     </div>
     <div class="page-actions">
         <a class="btn" href="${ctx}/tasks"><svg class="ico"><use href="#i-list"/></svg>查看任务</a>
@@ -96,13 +96,13 @@
                                 </c:if>
                             </div>
                             <div class="field" style="margin-top:14px;">
-                                <label>专注时长</label>
-                                <div class="duration-opts">
-                                    <label class="duration-opt"><input type="radio" name="durationMin" value="15"><span>15 分钟</span></label>
-                                    <label class="duration-opt"><input type="radio" name="durationMin" value="25" checked><span>25 分钟</span></label>
-                                    <label class="duration-opt"><input type="radio" name="durationMin" value="45"><span>45 分钟</span></label>
-                                    <label class="duration-opt"><input type="radio" name="durationMin" value="60"><span>60 分钟</span></label>
+                                <label for="durationMin">专注时长</label>
+                                <div class="duration-input">
+                                    <input class="input" type="number" id="durationMin" name="durationMin"
+                                           min="1" max="99" step="1" value="25" inputmode="numeric" required>
+                                    <span class="duration-unit">分钟</span>
                                 </div>
+                                <span class="hint">可输入 1–99 分钟，默认 25 分钟；完成后会记入学习统计与任务实际投入。</span>
                             </div>
                             <button class="btn btn-primary btn-block" type="submit" style="margin-top:16px;">
                                 <svg class="ico"><use href="#i-play"/></svg>开始专注
@@ -112,7 +112,7 @@
                 </c:choose>
                 <div class="help-box" style="margin-top:14px;">
                     <strong>专注规则</strong><br>
-                    同一时间只能进行一个番茄；完成或提前结束后，实际分钟数会累加到任务的实际投入。
+                    同一时间只能进行一个番茄；自定义 1–99 分钟，完成或提前结束后，实际分钟数会记入学习统计，并累加到关联任务的实际投入。
                 </div>
             </div>
         </div>
