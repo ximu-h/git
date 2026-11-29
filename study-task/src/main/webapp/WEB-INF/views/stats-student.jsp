@@ -108,7 +108,7 @@
 
 <script src="${ctx}/assets/js/echarts.min.js"></script>
 <script>
-(function () {
+window.addEventListener("load", function () {
     var statusData = ${stats.statusJson};
     var completed = ${stats.completedJson};
     var focus = ${stats.focusJson};
@@ -153,7 +153,7 @@
             data: (courseFocus || []).map(function (d) { return d.total; }),
             itemStyle: {borderRadius: [6, 6, 0, 0], color: '#4f46e5'}}]
     });
-})();
+});
 </script>
 
 <%@ include file="/WEB-INF/views/common/footer.jspf" %>

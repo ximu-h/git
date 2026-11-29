@@ -88,7 +88,7 @@
 
 <script src="${ctx}/assets/js/echarts.min.js"></script>
 <script>
-(function () {
+window.addEventListener("load", function () {
     var review = ${stats.reviewJson};
     var actions = ${stats.actionJson};
 
@@ -111,7 +111,7 @@
             itemStyle: {borderRadius: 6, borderColor: '#fff', borderWidth: 2}
         }]
     });
-})();
+});
 </script>
 
 <%@ include file="/WEB-INF/views/common/footer.jspf" %>

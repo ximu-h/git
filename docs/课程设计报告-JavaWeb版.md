@@ -429,6 +429,7 @@ sequenceDiagram
 | D04 | 中文路径 source 失败 | MySQL 客户端不支持中文路径 | 使用管道导入并指定 utf8mb4 |
 | D05 | 审核详情访问不存在任务返回 500 | `findForReview` 的业务异常在 GET 中未捕获 | 捕获 `BusinessException` 并渲染 404 页面 |
 | D06 | 页头/侧栏静态文字乱码 | `.jspf` 片段按 ISO-8859-1 读取，且 work 目录存在旧 JSP 缓存 | 配置 `jsp-config` UTF-8、片段声明编码，清理缓存后验证 |
+| D07 | 统计页图表区域空白 | 内联图表脚本先于 footer 的 `app.js` 执行，`renderChart` 未定义 | 改为 `load` 事件后初始化，校验脚本顺序与图表数据 |
 
 ### 6.4 测试结论
 

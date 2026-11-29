@@ -82,7 +82,7 @@
 
 **AI 输出**：四份文档初稿。
 
-**人工处理**：核对技术版本、测试数据、账号、路由与截图；删除与真实实现不符的描述；补充缺陷 D01–D08。
+**人工处理**：核对技术版本、测试数据、账号、路由与截图；删除与真实实现不符的描述；补充缺陷 D01–D09。
 
 ### P7 角色权限细化（1.3.0）
 
@@ -154,6 +154,7 @@
 | D06 | PowerShell 跟随重定向偶发 500 | 任务已写入，直接 GET 详情正常 | 判定为测试脚本重定向时序问题，改为手动跟随 |
 | D07 | 教师访问不存在的审核任务 id 返回 500 | GET `/review/detail` 未捕获 `findForReview` 抛出的 404 业务异常 | `detail()` 捕获 `BusinessException` 并调用 `notFound`，验证返回 404 页面 |
 | D08 | 页头、侧栏静态文字乱码，数据库内容正常 | `.jspf` 静态包含片段被按 ISO-8859-1 读取；Tomcat `work` 目录还缓存了旧 JSP class | `web.xml` 增加 `jsp-config/page-encoding`，片段声明 UTF-8，清理 work 后验证页头、侧栏、登录页均正常 |
+| D09 | 学生/教师/管理员统计页四张 ECharts 图全部空白，统计卡片数字正常 | 内联图表脚本在页面中部执行，而 `app.js` 由 footer 在页面末尾加载，此时 `window.renderChart` 尚未定义，抛 `ReferenceError` | 4 个统计页改为 `window.addEventListener("load", ...)` 后再初始化图表；校验 `statusData` JSON、`app.js` 位于内联脚本之后、`echarts.min.js` 可访问 |
 
 ### 5.5 测试复核
 

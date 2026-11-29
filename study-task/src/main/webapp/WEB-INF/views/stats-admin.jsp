@@ -136,7 +136,7 @@
 
 <script src="${ctx}/assets/js/echarts.min.js"></script>
 <script>
-(function () {
+window.addEventListener("load", function () {
     var statusData = ${stats.statusJson};
     var review = ${stats.reviewJson};
     var users = ${stats.userJson};
@@ -166,7 +166,7 @@
         series: [{type: 'bar', data: users.values, barMaxWidth: 24,
             itemStyle: {borderRadius: [6, 6, 0, 0], color: '#0ea5e9'}}]
     });
-})();
+});
 </script>
 
 <%@ include file="/WEB-INF/views/common/admin-footer.jspf" %>
