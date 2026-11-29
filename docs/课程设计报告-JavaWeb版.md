@@ -1,6 +1,6 @@
 # 学习任务管理系统（JavaWeb 版）课程设计报告
 
-- 项目名称：学业任务台 · 学习任务管理系统 1.2.0
+- 项目名称：学业任务台 · 学习任务管理系统 1.3.0
 - 作者：李家俊
 - 技术路线：JSP + EL + JSTL + Servlet + Service + JDBC（DBUtils / DBCP2）
 - 数据库：MySQL 8.0
@@ -56,8 +56,8 @@
 
 | 角色 | 职责 |
 | --- | --- |
-| 学生（STUDENT） | 维护个人课程表；创建、编辑、开始、提交、撤回、取消、删除个人任务；查看审核意见；使用番茄钟；查看个人统计；维护个人资料 |
-| 教师（TEACHER） | 查看待审核队列；审核通过或驳回并填写意见；查看审核记录；查看审核统计与学生排名 |
+| 学生（STUDENT） | 查看只读课程表；创建、编辑、开始、提交、撤回、取消、删除自建任务；执行教师发布的任务但不能编辑/删除；查看审核意见；使用番茄钟；查看个人统计；维护个人资料 |
+| 教师（TEACHER） | 向指定学生发布任务并删除自己发布的任务；发布、编辑、删除自己发布的公告；选择学生维护其课程表；查看待审核队列；审核通过或驳回并填写意见；查看审核记录、审核统计与学生排名 |
 | 管理员（ADMIN） | 管理用户与状态、重置密码；配置角色权限；管理公告；维护课程模板；查看操作日志与管理看板；具备全部业务权限 |
 
 ### 2.2 功能需求
@@ -65,15 +65,16 @@
 | 编号 | 功能 | 说明 |
 | --- | --- | --- |
 | F01 | 登录/注册/退出 | 用户名密码登录，学生自助注册，退出销毁会话 |
-| F02 | 任务管理 | 任务 CRUD、状态流转、标签、课程关联、分页与组合筛选 |
+| F02 | 任务管理 | 学生自建任务 CRUD、状态流转、标签、课程关联、分页与组合筛选；教师发布任务并删除自己发布的任务 |
 | F03 | 任务审核 | 教师查看待审核任务，通过/驳回，填写审核意见，历史留痕 |
-| F04 | 课程表 | 周视图、节次、周次、颜色、时间冲突校验、模板套用 |
+| F04 | 课程表 | 教师选择学生维护课程（周视图、节次、周次、颜色、时间冲突校验）；学生端只读 |
 | F05 | 番茄专注 | 倒计时、开始/完成/取消、到期自动结算、回写任务实际用时 |
 | F06 | 统计分析 | 学生任务/专注统计，教师审核统计，管理员全局统计与图表 |
-| F07 | 公告 | 管理员发布、编辑、删除、置顶；前台展示 |
+| F07 | 公告 | 管理员发布、编辑、删除、置顶；教师发布/编辑/删除自己的公告；前台展示 |
 | F08 | 用户与角色 | 用户增改、停用/启用、重置密码；角色权限矩阵 |
 | F09 | 操作日志 | 记录写操作的操作人、模块、动作、URI、参数、IP、结果、耗时 |
 | F10 | 个人中心 | 修改资料、修改密码、查看个人概览 |
+| F11 | 任务来源与只读控制 | `origin` 区分学生自建/教师发布；教师任务学生只读，前后端双重校验 |
 
 ### 2.3 非功能需求
 
@@ -90,8 +91,11 @@ flowchart LR
     S((学生)) --> U1[创建任务]
     S --> U2[开始/提交任务]
     S --> U3[查看审核意见]
-    S --> U4[课程表/番茄钟]
+    S --> U4[只读课程表/番茄钟]
     T((教师)) --> U5[审核任务]
+    T --> U10[发布/删除任务]
+    T --> U11[维护学生课表]
+    T --> U12[发布/删除公告]
     T --> U6[查看审核统计]
     A((管理员)) --> U7[用户管理]
     A --> U8[角色权限]
@@ -139,8 +143,8 @@ flowchart TB
 | `com.study.service` | 认证、用户、任务、审核、课程、专注、统计、公告、日志、角色 |
 | `com.study.web.filter` | 6 个过滤器 |
 | `com.study.web.listener` | 应用上下文、会话监听、演示数据初始化 |
-| `com.study.web.servlet` | 17 个 Servlet 控制器 + `BaseServlet` |
-| `webapp/WEB-INF/views` | 27 个 JSP 页面与公共片段 |
+| `com.study.web.servlet` | 20 个 Servlet 控制器 + `BaseServlet` |
+| `webapp/WEB-INF/views` | 33 个 JSP 页面与 6 个公共片段（含 teacher/ 教师端 6 页） |
 | `webapp/WEB-INF/tags` | 任务卡片、分页标签 |
 
 ### 3.3 数据库设计
@@ -154,6 +158,7 @@ erDiagram
     SYS_PERMISSION ||--o{ SYS_ROLE_PERMISSION : granted
     SYS_USER ||--o{ COURSE : owns
     SYS_USER ||--o{ STUDY_TASK : creates
+    SYS_USER ||--o{ STUDY_TASK : publishes
     COURSE ||--o{ STUDY_TASK : contains
     STUDY_TASK ||--o{ TASK_REVIEW : reviewed
     SYS_USER ||--o{ TASK_REVIEW : reviews
@@ -174,7 +179,7 @@ erDiagram
 | `sys_user` | 用户 | username、password(BCrypt)、real_name、student_no、role_id、status、last_login_time |
 | `course` | 学生课程 | student_id、name、teacher、location、day_of_week、start_section、end_section、weeks、color |
 | `course_template` | 公共课程模板 | 同课程字段 + created_by |
-| `study_task` | 学习任务 | student_id、course_id、title、description、priority、status、plan_date、due_time、estimate_min、actual_min、submit_time、finish_time、reviewer_id、last_review_comment、deleted |
+| `study_task` | 学习任务 | student_id、publisher_id、origin(STUDENT/TEACHER)、course_id、title、description、priority、status、plan_date、due_time、estimate_min、actual_min、submit_time、finish_time、reviewer_id、last_review_comment、deleted |
 | `task_review` | 审核记录 | task_id、student_id、reviewer_id、action、from_status、to_status、comment |
 | `tag` / `task_tag` | 标签与任务标签 | user_id、name、color / task_id、tag_id |
 | `pomodoro_session` | 番茄专注 | user_id、task_id、start_time、end_time、duration_min、status |
@@ -225,12 +230,23 @@ WHERE id = ? AND student_id = ? AND status = 'TODO' AND deleted = 0
 | `/admin/notices` | `admin:notice` |
 | `/admin/templates` | `admin:course` |
 | `/admin/logs` | `admin:log` |
+| `/teacher/tasks` | `task:publish` |
+| `/teacher/courses` | `course:manage` |
+| `/teacher/notices` | `notice:publish` |
 | `/review` | `task:review` |
 | `/tasks` | `task:manage` |
-| `/courses` | `course:manage` |
+| `/courses` | `course:view` |
 | `/pomodoro` | `pomodoro:use` |
 | `/stats` | `stats:view` |
 | `/profile` | `profile:manage` |
+
+角色与权限映射（种子数据）：
+
+| 角色 | 权限编码 |
+| --- | --- |
+| ADMIN | 1-15 全部权限 |
+| TEACHER | `task:review`、`course:manage`、`stats:view`、`profile:manage`、`task:publish`、`notice:publish`、`course:view` |
+| STUDENT | `task:manage`、`pomodoro:use`、`stats:view`、`profile:manage`、`course:view` |
 
 用户登录时，`AuthService` 联表加载角色权限集合写入 Session；过滤器只读取 Session 中的权限集合，避免每次请求查库。管理员修改角色权限后，用户重新登录即可生效。
 
@@ -330,21 +346,31 @@ sequenceDiagram
 
 ### 5.2 任务状态流转
 
-`TaskService.transition` 先校验任务归属，再在事务中执行条件更新；`submit` 额外要求任务描述非空或预计时长大于 0；`update` 仅允许 `TODO/DOING/REJECTED`；`delete` 仅允许 `TODO/REJECTED/CANCELED` 并软删除。
+`TaskService.transition` 先校验任务归属，再在事务中执行条件更新；`submit` 额外要求任务描述非空或预计时长大于 0；`update` 仅允许 `TODO/DOING/REJECTED`；`delete` 仅允许 `TODO/REJECTED/CANCELED` 并软删除。学生自建任务写入 `publisher_id=student_id、origin='STUDENT'`，教师发布任务写入 `publisher_id=teacher_id、origin='TEACHER'`。
 
 ### 5.3 审核留痕
 
 每次通过/驳回都在同一事务写入 `task_review`，记录 `from_status`、`to_status`、审核人、意见与时间；任务表同时保存 `reviewer_id`、`last_review_time`、`last_review_comment`，详情页按时间线展示全部审核记录。
 
-### 5.4 权限过滤
+### 5.4 教师发布与只读控制
 
-`PermissionFilter` 在 `AuthFilter` 之后执行，读取 Session 权限集合；对 Ajax 请求返回 403 JSON，对页面请求转发统一错误页。学生访问 `/admin/users`、`/review` 均被拦截。
+教师端 `TeacherTaskServlet` 面向指定学生发布任务，`TeacherCourseServlet` 选择学生后维护其课程表，`TeacherNoticeServlet` 只允许操作自己发布的公告。教师发布任务时：
 
-### 5.5 操作日志
+1. 校验接收学生存在、角色为 STUDENT 且处于启用状态；
+2. 关联课程必须属于该学生；
+3. 任务写入 `publisher_id` 与 `origin='TEACHER'`，初始状态为 `TODO`。
+
+学生端 `task-detail.jsp`、`task-list.jsp` 与 `task-card.tag` 读取 `task.teacherPublished` 隐藏编辑/删除入口；即使绕过前端直接 POST，`TaskService.update/delete` 也会抛出“该任务由教师发布，学生不能编辑/删除”，`TaskDao.updateBasic/softDelete` 的 SQL 条件中再限定 `origin='STUDENT'`，形成三层防护。学生课程表页面只保留查看能力，`CourseServlet` 对任何非空路径或 POST 请求返回 403。
+
+### 5.5 权限过滤
+
+`PermissionFilter` 在 `AuthFilter` 之后执行，读取 Session 权限集合；对 Ajax 请求返回 403 JSON，对页面请求转发统一错误页。学生访问 `/admin/users`、`/review`、`/teacher/tasks` 均被拦截。
+
+### 5.6 操作日志
 
 `OperationLogFilter` 在请求完成后读取响应状态，结合 `User`、请求方法、URI、脱敏参数、IP、耗时写入 `operation_log`；日志写入失败只记录容器日志，不影响主业务。后台日志页支持按模块、关键字、成功/失败筛选，并可按保留天数清理。
 
-### 5.6 前端实现
+### 5.7 前端实现
 
 前端使用统一设计系统 `app.css`：靛蓝主色、卡片化布局、状态 Pill、响应式断点；`app.js` 负责 flash 自动消失、危险操作确认、防重复提交、番茄钟倒计时与 ECharts 统一渲染；JSP 通过 JSTL 标签与 EL 完成服务端渲染，表单均携带 CSRF Token。
 
@@ -379,12 +405,19 @@ sequenceDiagram
 | T10 | 缺失 CSRF Token 的 POST | 被拦截，不写库 | 通过 |
 | T11 | 管理员新增用户/停用/重置密码 | 操作成功，新密码可登录 | 通过 |
 | T12 | 角色权限保存 | 权限矩阵更新 | 通过 |
-| T13 | 公告发布/删除 | 前台展示同步变化 | 通过 |
+| T13 | 公告发布/删除 | 前台展示同步变化；教师只能删除自己发布的公告 | 通过 |
 | T14 | 课程时间冲突 | 拒绝保存并提示 | 通过 |
 | T15 | 番茄钟开始/完成 | 状态完成，实际用时回写 | 通过 |
 | T16 | 操作日志查询 | 可按关键字筛出审核记录 | 通过 |
-| T17 | 27 个 JSP 页面访问 | 全部 200 | 通过 |
+| T17 | 33 个 JSP 页面访问 | 全部 200 | 通过 |
 | T18 | 清库后首次启动 | 自动初始化演示数据 | 通过 |
+| T19 | 教师向学生发布任务 | 任务带 `origin=TEACHER`、发布人，学生看板可见 | 通过 |
+| T20 | 学生查看教师发布任务 | 无编辑/删除入口，显示来源与发布人 | 通过 |
+| T21 | 学生直接 POST 编辑/删除教师任务 | Service 拒绝，任务标题与状态不变 | 通过 |
+| T22 | 学生直接 POST `/courses/save` | 403，课程表无新增 | 通过 |
+| T23 | 教师维护学生课表 | 新增、编辑、删除成功，学生端只读同步 | 通过 |
+| T24 | 教师发布/删除公告 | 成功，学生端公告页可见/消失 | 通过 |
+| T25 | 教师发布任务 → 学生开始/提交 → 教师审核 | 状态 `TODO→DOING→PENDING→APPROVED`，审核留痕 | 通过 |
 
 ### 6.3 缺陷记录
 
@@ -436,7 +469,7 @@ mvn clean package
 
 ### 8.1 总结
 
-本项目完成了从 Spring Boot 到经典 JavaWeb 的整体重写，覆盖了 JSP/EL/JSTL、Servlet、Service、JDBC、连接池、Filter、Listener、Session、RBAC、CSRF、事务与行锁、ECharts 等知识点。系统不是简单的增删改查，而是围绕“任务生命周期 + 教师审核 + 权限隔离 + 操作审计”构建了可运行的业务闭环。通过真实部署与全流程测试，发现并修复了事务连接、外键冲突、依赖导入等问题，验证了分层设计与状态机的有效性。
+本项目完成了从 Spring Boot 到经典 JavaWeb 的整体重写，覆盖了 JSP/EL/JSTL、Servlet、Service、JDBC、连接池、Filter、Listener、Session、RBAC、CSRF、事务与行锁、ECharts 等知识点。系统不是简单的增删改查，而是围绕“任务生命周期 + 教师审核 + 权限隔离 + 操作审计”构建了可运行的业务闭环。在角色细化阶段，进一步把任务来源（学生自建/教师发布）与课程维护职责纳入数据模型和后端校验，避免了“仅隐藏按钮”的伪权限控制。通过真实部署与全流程测试，发现并修复了事务连接、外键冲突、依赖导入、JSP 编码等问题，验证了分层设计与状态机的有效性。
 
 ### 8.2 不足与展望
 
@@ -475,7 +508,10 @@ mvn clean package
 | `/home` | 角色首页分发 |
 | `/tasks`、`/tasks/list`、`/tasks/detail`、`/tasks/new`、`/tasks/edit` | 任务 |
 | `/review`、`/review/list`、`/review/detail` | 审核 |
-| `/courses`、`/courses/new`、`/courses/edit` | 课程表 |
+| `/teacher/tasks`、`/teacher/tasks/new`、`/teacher/tasks/delete` | 教师发布/删除任务 |
+| `/teacher/courses`、`/teacher/courses/new`、`/teacher/courses/edit`、`/teacher/courses/save`、`/teacher/courses/delete` | 教师维护学生课表 |
+| `/teacher/notices`、`/teacher/notices/new`、`/teacher/notices/edit`、`/teacher/notices/save`、`/teacher/notices/delete` | 教师公告 |
+| `/courses` | 学生只读课程表 |
 | `/pomodoro` | 番茄专注 |
 | `/stats` | 统计 |
 | `/profile` | 个人中心 |
