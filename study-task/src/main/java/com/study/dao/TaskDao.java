@@ -208,7 +208,7 @@ public class TaskDao extends DaoSupport {
                 UPDATE study_task
                    SET status = 'PENDING', submit_time = ?, finish_time = NULL
                  WHERE id = ? AND student_id = ? AND deleted = 0
-                   AND status IN ('TODO', 'DOING', 'REJECTED')
+                   AND status IN ('DOING', 'REJECTED')
                 """, submitTime, id, studentId);
     }
 

@@ -38,6 +38,32 @@
     </div>
 </div>
 
+<c:if test="${not empty templates and not empty selectedStudentId}">
+    <div class="panel" style="margin-bottom:16px;">
+        <div class="panel-body">
+            <form method="post" action="${ctx}/teacher/courses/apply-template"
+                  style="display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;">
+                <input type="hidden" name="_csrf" value="${sessionScope.csrfToken}">
+                <input type="hidden" name="studentId" value="${selectedStudentId}">
+                <div class="field" style="min-width:320px;margin:0;">
+                    <label for="templatePicker">从管理员课程模板添加</label>
+                    <select class="select" id="templatePicker" name="templateId" required>
+                        <c:forEach var="t" items="${templates}">
+                            <option value="${t.id}">
+                                <c:out value="${t.name}"/> · ${t.dayText} ${t.sectionText}
+                            </option>
+                        </c:forEach>
+                    </select>
+                </div>
+                <button class="btn" type="submit">
+                    <svg class="ico"><use href="#i-layers"/></svg>套用模板
+                </button>
+            </form>
+            <p class="panel-sub" style="margin:10px 0 0;">模板由管理员在“课程模板”中维护；套用后会检查时段冲突。</p>
+        </div>
+    </div>
+</c:if>
+
 <c:choose>
     <c:when test="${empty students}">
         <div class="empty"><h3>暂无启用学生</h3><p>请先在用户管理中创建学生账号。</p></div>

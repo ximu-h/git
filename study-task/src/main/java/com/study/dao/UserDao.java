@@ -40,6 +40,14 @@ public class UserDao extends DaoSupport {
         return queryCount(sql, username) > 0;
     }
 
+    public boolean existsStudentNo(String studentNo, Long excludeId) {
+        String sql = "SELECT COUNT(*) FROM sys_user WHERE student_no = ?";
+        if (excludeId != null) {
+            return queryCount(sql + " AND id <> ?", studentNo, excludeId) > 0;
+        }
+        return queryCount(sql, studentNo) > 0;
+    }
+
     /**
      * 管理端用户列表：关键字匹配登录名/姓名/学号，可按角色与状态过滤。
      */

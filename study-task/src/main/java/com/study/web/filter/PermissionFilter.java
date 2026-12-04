@@ -64,7 +64,8 @@ public class PermissionFilter implements Filter {
                 resp.setContentType("application/json;charset=UTF-8");
                 resp.getWriter().write("{\"ok\":false,\"message\":\"没有执行该操作的权限\"}");
             } else {
-                req.setAttribute("errorTitle", "403 权限不足");
+                req.setAttribute("errorCode", HttpServletResponse.SC_FORBIDDEN);
+                req.setAttribute("errorTitle", "权限不足");
                 req.setAttribute("errorMessage", "当前账号没有访问该功能的权限（需要权限：" + required + "）。");
                 resp.setStatus(HttpServletResponse.SC_FORBIDDEN);
                 req.getRequestDispatcher("/WEB-INF/views/error.jsp").forward(req, resp);

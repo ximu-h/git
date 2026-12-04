@@ -51,7 +51,8 @@ public abstract class BaseServlet extends HttpServlet {
     protected void notFound(HttpServletRequest req, HttpServletResponse resp, String message)
             throws ServletException, IOException {
         resp.setStatus(HttpServletResponse.SC_NOT_FOUND);
-        req.setAttribute("errorTitle", "404 未找到");
+        req.setAttribute("errorCode", HttpServletResponse.SC_NOT_FOUND);
+        req.setAttribute("errorTitle", "页面未找到");
         req.setAttribute("errorMessage", message);
         render(req, resp, "error");
     }

@@ -87,7 +87,10 @@ public class OperationLogFilter implements Filter {
             log.setParams(WebUtils.describeParams(req));
             log.setIp(WebUtils.clientIp(req));
             log.setStatusCode(status);
-            log.setSuccess(status < 400 ? 1 : 0);
+            boolean failed = status >= 400
+                    || req.getAttribute("error") != null
+                    || Boolean.TRUE.equals(req.getAttribute(WebUtils.FLASH_ERROR));
+            log.setSuccess(failed ? 0 : 1);
             log.setDurationMs(duration);
             log.setCreateTime(LocalDateTime.now());
             app.logs().record(log);
@@ -120,6 +123,7 @@ public class OperationLogFilter implements Filter {
             case "/teacher/tasks/delete": return new String[]{"教师任务", "删除发布任务"};
             case "/teacher/courses/save": return new String[]{"教师课程", "保存学生课程"};
             case "/teacher/courses/delete": return new String[]{"教师课程", "删除学生课程"};
+            case "/teacher/courses/apply-template": return new String[]{"教师课程", "套用课程模板"};
             case "/teacher/notices/save": return new String[]{"教师公告", "保存公告"};
             case "/teacher/notices/delete": return new String[]{"教师公告", "删除公告"};
             case "/pomodoro/start": return new String[]{"专注", "开始专注"};

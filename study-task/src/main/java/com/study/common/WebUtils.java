@@ -21,6 +21,8 @@ public final class WebUtils {
     public static final String SESSION_PERMISSIONS = "permissions";
     public static final String SESSION_CSRF = "csrfToken";
     public static final String FLASH = "flash";
+    /** 请求级失败标记：供操作日志过滤器区分“页面 200 但业务失败”。 */
+    public static final String FLASH_ERROR = "flashError";
 
     private WebUtils() {
     }
@@ -103,6 +105,9 @@ public final class WebUtils {
         flash.put("type", type);
         flash.put("message", message);
         request.getSession().setAttribute(FLASH, flash);
+        if ("error".equals(type) || "danger".equals(type)) {
+            request.setAttribute(FLASH_ERROR, Boolean.TRUE);
+        }
     }
 
     public static String csrfToken(HttpServletRequest request) {

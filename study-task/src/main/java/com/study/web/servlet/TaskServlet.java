@@ -25,13 +25,22 @@ public class TaskServlet extends BaseServlet {
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         User user = currentUser(req);
         String path = path(req);
-        switch (path) {
-            case "", "/" -> board(req, resp, user);
-            case "/list" -> list(req, resp, user);
-            case "/detail" -> detail(req, resp, user);
-            case "/new" -> form(req, resp, user, null);
-            case "/edit" -> form(req, resp, user, WebUtils.requiredLong(req, "id", "任务"));
-            default -> notFound(req, resp, "任务页面不存在：" + path);
+        try {
+            switch (path) {
+                case "", "/" -> board(req, resp, user);
+                case "/list" -> list(req, resp, user);
+                case "/detail" -> detail(req, resp, user);
+                case "/new" -> form(req, resp, user, null);
+                case "/edit" -> form(req, resp, user, WebUtils.requiredLong(req, "id", "任务"));
+                default -> notFound(req, resp, "任务页面不存在：" + path);
+            }
+        } catch (BusinessException e) {
+            if (e.getCode() == 404) {
+                notFound(req, resp, e.getMessage());
+            } else {
+                flash(req, "error", e.getMessage());
+                redirect(req, resp, "/tasks");
+            }
         }
     }
 

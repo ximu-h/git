@@ -4,6 +4,7 @@ import com.study.common.BusinessException;
 import com.study.common.PageResult;
 import com.study.common.PasswordUtil;
 import com.study.common.Tx;
+import com.study.common.Validation;
 import com.study.dao.RoleDao;
 import com.study.dao.UserDao;
 import com.study.entity.Role;
@@ -77,6 +78,16 @@ public class UserService {
         if (userDao.existsUsername(name, null)) {
             throw new BusinessException("登录名已存在");
         }
+        String normalizedStudentNo = blankToNull(studentNo);
+        if (normalizedStudentNo != null && userDao.existsStudentNo(normalizedStudentNo, null)) {
+            throw new BusinessException("学号已被其他账号使用");
+        }
+        if (!Validation.email(email)) {
+            throw new BusinessException("邮箱格式不正确");
+        }
+        if (!Validation.phone(phone)) {
+            throw new BusinessException("手机号格式不正确");
+        }
         Role role = requireRole(roleId);
         String raw = password == null || password.isBlank() ? "123456" : password;
         if (raw.length() < 6 || raw.length() > 32) {
@@ -86,7 +97,7 @@ public class UserService {
         user.setUsername(name);
         user.setPassword(PasswordUtil.hash(raw));
         user.setRealName(requireName(realName));
-        user.setStudentNo(blankToNull(studentNo));
+        user.setStudentNo(normalizedStudentNo);
         user.setEmail(blankToNull(email));
         user.setPhone(blankToNull(phone));
         user.setRoleId(role.getId());
@@ -109,10 +120,20 @@ public class UserService {
         if (wasActiveAdmin && !willBeActiveAdmin && userDao.countByRole("ADMIN") <= 1) {
             throw new BusinessException("系统至少需要保留一名启用状态的管理员");
         }
+        String normalizedStudentNo = blankToNull(studentNo);
+        if (normalizedStudentNo != null && userDao.existsStudentNo(normalizedStudentNo, id)) {
+            throw new BusinessException("学号已被其他账号使用");
+        }
+        if (!Validation.email(email)) {
+            throw new BusinessException("邮箱格式不正确");
+        }
+        if (!Validation.phone(phone)) {
+            throw new BusinessException("手机号格式不正确");
+        }
         User user = new User();
         user.setId(id);
         user.setRealName(requireName(realName));
-        user.setStudentNo(blankToNull(studentNo));
+        user.setStudentNo(normalizedStudentNo);
         user.setEmail(blankToNull(email));
         user.setPhone(blankToNull(phone));
         user.setRoleId(roleId);

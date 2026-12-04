@@ -55,6 +55,7 @@ public class TeacherCourseServlet extends BaseServlet {
         req.setAttribute("selectedStudentId", studentId);
         req.setAttribute("courses", courses);
         req.setAttribute("coursesByDay", byDay);
+        req.setAttribute("templates", app().courses().templates());
         render(req, resp, "teacher/courses");
     }
 
@@ -108,6 +109,14 @@ public class TeacherCourseServlet extends BaseServlet {
                     app().courses().deleteAsTeacher(id);
                     flash(req, "success", "课程已删除");
                     redirect(req, resp, "/teacher/courses" + (studentId > 0 ? "?studentId=" + studentId : ""));
+                }
+                case "/apply-template" -> {
+                    long studentId = WebUtils.requiredLong(req, "studentId", "学生");
+                    long templateId = WebUtils.requiredLong(req, "templateId", "课程模板");
+                    requireStudent(studentId);
+                    app().courses().applyTemplate(templateId, studentId);
+                    flash(req, "success", "模板课程已加入该学生课表");
+                    redirect(req, resp, "/teacher/courses?studentId=" + studentId);
                 }
                 default -> notFound(req, resp, "教师课程操作不存在：" + path);
             }

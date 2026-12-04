@@ -42,7 +42,6 @@ public class CourseServlet extends BaseServlet {
         }
         req.setAttribute("courses", courses);
         req.setAttribute("coursesByDay", byDay);
-        req.setAttribute("templates", app().courses().templates());
         render(req, resp, "courses");
     }
 

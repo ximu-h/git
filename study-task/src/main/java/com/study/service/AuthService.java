@@ -3,6 +3,7 @@ package com.study.service;
 import com.study.common.BusinessException;
 import com.study.common.PasswordUtil;
 import com.study.common.Tx;
+import com.study.common.Validation;
 import com.study.dao.RoleDao;
 import com.study.dao.UserDao;
 import com.study.entity.Role;
@@ -72,6 +73,13 @@ public class AuthService {
         if (userDao.existsUsername(name, null)) {
             throw new BusinessException("登录名已被占用，请更换一个");
         }
+        String normalizedStudentNo = blankToNull(studentNo);
+        if (normalizedStudentNo != null && userDao.existsStudentNo(normalizedStudentNo, null)) {
+            throw new BusinessException("学号已被其他账号使用");
+        }
+        if (!Validation.email(email)) {
+            throw new BusinessException("邮箱格式不正确");
+        }
         Role studentRole = roleDao.findByCode("STUDENT");
         if (studentRole == null) {
             throw new BusinessException("系统缺少 STUDENT 角色，请联系管理员", 500);
@@ -80,7 +88,7 @@ public class AuthService {
         user.setUsername(name);
         user.setPassword(PasswordUtil.hash(rawPassword));
         user.setRealName(realName.trim());
-        user.setStudentNo(blankToNull(studentNo));
+        user.setStudentNo(normalizedStudentNo);
         user.setEmail(blankToNull(email));
         user.setRoleId(studentRole.getId());
         user.setStatus(1);
