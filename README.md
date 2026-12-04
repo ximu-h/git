@@ -1,6 +1,6 @@
-# 学业任务台 · 学习任务管理系统 1.1（JavaWeb 版）
+# 学业任务台 · 学习任务管理系统 1.1
 
-> 课程设计项目：把原 Spring Boot 版本改造为 **JSP + EL + JSTL + Servlet + Service + JDBC** 的经典 JavaWeb 三层应用，覆盖用户、角色、任务、审核、课程、专注、公告、日志等真实业务，并实现完整的任务状态流转与 RBAC 权限控制。
+> 课程设计项目：**JSP + EL + JSTL + Servlet + Service + JDBC** 的经典 JavaWeb 三层应用，覆盖用户、角色、任务、审核、课程、专注、公告、日志等真实业务，并实现完整的任务状态流转与 RBAC 权限控制。
 
 - 版本：1.3.2（JavaWeb 重构版 · 教师发布与任务维护）
 - 构建产物：`study-task.war`
