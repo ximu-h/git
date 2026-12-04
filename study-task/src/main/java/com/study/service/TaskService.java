@@ -137,6 +137,40 @@ public class TaskService {
         }
     }
 
+    public StudyTask findPublished(long taskId, long teacherId) {
+        StudyTask task = taskDao.findById(taskId);
+        if (task == null || !task.isTeacherPublished()
+                || task.getPublisherId() == null || task.getPublisherId().longValue() != teacherId) {
+            throw new BusinessException("任务不存在或不是由你发布", 404);
+        }
+        return task;
+    }
+
+    /** 教师修改自己发布的任务，接收学生与任务状态保持不变。 */
+    public void updatePublished(long taskId, long teacherId, String title, String description,
+                                String priority, Long courseId, LocalDate planDate,
+                                LocalDateTime dueTime, Integer estimateMin) {
+        StudyTask existing = findPublished(taskId, teacherId);
+        if (!existing.isTeacherEditable()) {
+            throw new BusinessException("当前状态（" + existing.getStatusLabel()
+                    + "）不允许修改，请先完成审核流程");
+        }
+        StudyTask task = new StudyTask();
+        task.setId(taskId);
+        task.setPublisherId(teacherId);
+        task.setStudentId(existing.getStudentId());
+        task.setTitle(requireTitle(title));
+        task.setDescription(blankToNull(description));
+        task.setPriority(requirePriority(priority));
+        task.setCourseId(validCourse(courseId, existing.getStudentId()));
+        task.setPlanDate(planDate == null ? LocalDate.now() : planDate);
+        task.setDueTime(dueTime);
+        task.setEstimateMin(normalizeEstimate(estimateMin));
+        if (taskDao.updatePublished(task) == 0) {
+            throw new BusinessException("任务状态已变化，请刷新后重试");
+        }
+    }
+
     public void update(long taskId, long studentId, String title, String description, String priority,
                        Long courseId, LocalDate planDate, LocalDateTime dueTime, Integer estimateMin,
                        List<Long> tagIds) {

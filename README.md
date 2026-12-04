@@ -2,7 +2,7 @@
 
 > 课程设计项目：把原 Spring Boot 版本改造为 **JSP + EL + JSTL + Servlet + Service + JDBC** 的经典 JavaWeb 三层应用，覆盖用户、角色、任务、审核、课程、专注、公告、日志等真实业务，并实现完整的任务状态流转与 RBAC 权限控制。
 
-- 版本：1.3.1（JavaWeb 重构版 · 教师发布与课程管理）
+- 版本：1.3.2（JavaWeb 重构版 · 教师发布与任务维护）
 - 构建产物：`study-task.war`
 - 已验证环境：JDK 21.0.12、Maven 3.10.0、MySQL 8.0.42、Apache Tomcat 10.1.59、IntelliJ IDEA 2026.2.3
 - 部署上下文：`/study-task`
@@ -63,7 +63,7 @@
 
 - **登录 / 注册 / 退出**：BCrypt 校验、停用账号拦截、登录后按角色跳转、登录重定向回原页面。
 - **任务全流程**：创建 → 开始 → 提交审核 → 教师通过/驳回 → 学生重新开始或撤回 → 取消/删除；每次审核写入 `task_review` 审核留痕。`study_task.origin` 区分学生自建（`STUDENT`）与教师发布（`TEACHER`），教师发布任务学生只能执行、提交，不能编辑或删除。
-- **教师任务发布**：教师选择学生后发布任务（`publisher_id` 记录发布人），可查看、筛选和删除自己发布的任务；学生端不显示编辑/删除入口，后端 Service 与条件 UPDATE 双重拒绝。
+- **教师任务发布**：教师选择学生后发布任务（`publisher_id` 记录发布人），可查看、筛选、修改和删除自己发布的任务；可修改状态为 `TODO/DOING/PENDING/REJECTED`，已通过或已取消的任务只读，接收学生与任务状态保持不变。学生端不显示编辑/删除入口，后端 Service 与条件 UPDATE 双重拒绝。
 - **任务看板**：按 TODO / DOING / PENDING / REJECTED / APPROVED 五列展示，统计逾期与近期截止，教师发布任务带来源标识。
 - **任务列表**：关键字、状态、课程、优先级组合筛选 + 分页。
 - **教师审核**：待审核队列、审核工作台、审核记录、通过/驳回意见、学生历史。
@@ -103,7 +103,7 @@ stateDiagram-v2
 - 驳回必须填写不少于 2 个字的意见。
 - 只有 `TODO / DOING / REJECTED` 可以编辑；只有 `TODO / REJECTED / CANCELED` 可以软删除。
 - 学生只能编辑/删除 `origin='STUDENT'` 的自建任务；教师发布任务（`origin='TEACHER'`）对学生只读，前端隐藏入口，后端 `updateBasic/softDelete` 的 SQL 条件再次限制。
-- 教师只能删除 `publisher_id` 等于自己的教师任务；学生课程表只读，课程增删改统一由教师端完成。
+- 教师只能修改/删除 `publisher_id` 等于自己的教师任务；修改仅限 `TODO/DOING/PENDING/REJECTED`，SQL 条件再次校验发布人与状态。学生课程表只读，课程增删改统一由教师端完成。
 - `APPROVED`、`CANCELED` 为终态。
 
 ---
@@ -255,6 +255,9 @@ mvn clean package
 | 学生直接 POST 编辑/删除教师任务 | 被 Service 拒绝，任务不变 |
 | 学生直接 POST `/courses/save` | 403，课程表保持只读 |
 | 教师发布/删除任务、发布/删除公告 | 通过 |
+| 教师修改自己发布的任务 | 通过；标题/优先级/截止时间即时生效，状态与接收学生不变 |
+| 其他教师访问/提交该任务编辑 | 404 / 被拒绝，数据不变 |
+| 已通过任务再次修改 | 被 Service 与条件 UPDATE 拒绝，数据不变 |
 | 教师选择学生新增/删除课程 | 通过，学生端同步只读显示 |
 | 教师发布任务 → 学生开始/提交 → 教师审核通过 | 通过 |
 | 未登录访问 `/tasks` | 302 跳转登录 |
@@ -316,6 +319,7 @@ mvn clean package
 
 ## 12. 版本说明
 
+- 1.3.2：教师可修改自己发布的任务（`TODO/DOING/PENDING/REJECTED`），新增 `updatePublished` 条件更新与 `/teacher/tasks/edit` 页面；`APPROVED/CANCELED` 保持只读，接收学生与任务状态不变；新增“修改发布任务”操作日志。
 - 1.3.1：全功能审计修复——任务缺失 id 返回 404、错误页状态码标题纠正；操作日志区分登录/业务失败；在线人数只统计已登录会话；恢复教师“课程模板套用”入口；注册与管理员建号校验学号唯一、邮箱/手机号格式；禁止 TODO 任务跳过“开始”直接提交审核。
 - 1.3.0：新增教师端任务发布/删除、教师公告管理、教师维护学生课程表；`study_task` 增加 `publisher_id`/`origin`，学生只能编辑自建任务、课程表改为只读；新增 `task:publish`、`notice:publish`、`course:view` 权限并按角色重新映射。
 - 1.2.0：Spring Boot + MyBatis-Plus + Thymeleaf 版本整体重写为 JSP + Servlet + Service + JDBC（DBUtils/DBCP2），新增 RBAC、任务审核状态机、操作日志、CSRF 与统计报表。

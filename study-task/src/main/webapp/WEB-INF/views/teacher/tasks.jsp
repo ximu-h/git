@@ -87,6 +87,11 @@
                             <td class="num">${empty t.submitTime ? '—' : t.submitTimeText}</td>
                             <td>
                                 <div class="actions">
+                                    <c:if test="${t.teacherEditable}">
+                                        <a class="btn btn-sm" href="${ctx}/teacher/tasks/edit?id=${t.id}">
+                                            <svg class="ico"><use href="#i-edit"/></svg>编辑
+                                        </a>
+                                    </c:if>
                                     <form method="post" action="${ctx}/teacher/tasks/delete"
                                           data-confirm="确定删除任务「${fn:escapeXml(t.title)}」吗？学生端将不再显示。">
                                         <input type="hidden" name="_csrf" value="${sessionScope.csrfToken}">

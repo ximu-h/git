@@ -123,6 +123,13 @@ public class StudyTask implements Serializable {
         return "TODO".equals(status) || "DOING".equals(status) || "REJECTED".equals(status);
     }
 
+    /** 教师可修改自己发布、且尚未通过或取消的任务。 */
+    public boolean isTeacherEditable() {
+        return isTeacherPublished()
+                && ("TODO".equals(status) || "DOING".equals(status)
+                || "PENDING".equals(status) || "REJECTED".equals(status));
+    }
+
     public boolean isPending() {
         return "PENDING".equals(status);
     }

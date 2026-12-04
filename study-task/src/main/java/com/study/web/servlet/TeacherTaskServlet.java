@@ -22,10 +22,20 @@ public class TeacherTaskServlet extends BaseServlet {
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         User user = currentUser(req);
         String path = path(req);
-        switch (path) {
-            case "", "/" -> list(req, resp, user);
-            case "/new" -> form(req, resp);
-            default -> notFound(req, resp, "教师任务页面不存在：" + path);
+        try {
+            switch (path) {
+                case "", "/" -> list(req, resp, user);
+                case "/new" -> form(req, resp);
+                case "/edit" -> editForm(req, resp, user);
+                default -> notFound(req, resp, "教师任务页面不存在：" + path);
+            }
+        } catch (BusinessException e) {
+            if (e.getCode() == 404) {
+                notFound(req, resp, e.getMessage());
+            } else {
+                flash(req, "error", e.getMessage());
+                redirect(req, resp, "/teacher/tasks");
+            }
         }
     }
 
@@ -46,9 +56,21 @@ public class TeacherTaskServlet extends BaseServlet {
 
     private void form(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         Long studentId = WebUtils.longParam(req, "studentId");
+        req.setAttribute("editing", false);
         req.setAttribute("students", app().users().students());
         req.setAttribute("selectedStudentId", studentId);
         req.setAttribute("courses", studentId == null ? List.of() : app().tasks().courses(studentId));
+        render(req, resp, "teacher/task-form");
+    }
+
+    private void editForm(HttpServletRequest req, HttpServletResponse resp, User user)
+            throws ServletException, IOException {
+        long id = WebUtils.requiredLong(req, "id", "任务");
+        StudyTask task = app().tasks().findPublished(id, user.getId());
+        req.setAttribute("editing", true);
+        req.setAttribute("task", task);
+        req.setAttribute("selectedStudentId", task.getStudentId());
+        req.setAttribute("courses", app().tasks().courses(task.getStudentId()));
         render(req, resp, "teacher/task-form");
     }
 
@@ -68,6 +90,15 @@ public class TeacherTaskServlet extends BaseServlet {
                     flash(req, "success", "任务已发布给该学生");
                     redirect(req, resp, "/teacher/tasks");
                 }
+                case "/edit" -> {
+                    long id = WebUtils.requiredLong(req, "id", "任务");
+                    app().tasks().updatePublished(id, user.getId(), WebUtils.param(req, "title"),
+                            WebUtils.param(req, "description"), WebUtils.param(req, "priority", "MEDIUM"),
+                            courseId(req), WebUtils.dateParam(req, "planDate"),
+                            WebUtils.dateTimeParam(req, "dueTime"), estimate(req));
+                    flash(req, "success", "任务内容已更新，学生端会看到最新要求");
+                    redirect(req, resp, "/teacher/tasks");
+                }
                 case "/delete" -> {
                     long id = WebUtils.requiredLong(req, "id", "任务");
                     app().tasks().deletePublished(id, user.getId());
@@ -78,11 +109,16 @@ public class TeacherTaskServlet extends BaseServlet {
             }
         } catch (BusinessException e) {
             flash(req, "error", e.getMessage());
-            String studentId = WebUtils.param(req, "studentId");
-            if ("".equals(path) && !studentId.isEmpty()) {
-                redirect(req, resp, "/teacher/tasks/new?studentId=" + studentId);
+            if ("/edit".equals(path)) {
+                String id = WebUtils.param(req, "id");
+                redirect(req, resp, id.isEmpty() ? "/teacher/tasks" : "/teacher/tasks/edit?id=" + id);
             } else {
-                redirect(req, resp, "/teacher/tasks");
+                String studentId = WebUtils.param(req, "studentId");
+                if ("".equals(path) && !studentId.isEmpty()) {
+                    redirect(req, resp, "/teacher/tasks/new?studentId=" + studentId);
+                } else {
+                    redirect(req, resp, "/teacher/tasks");
+                }
             }
         }
     }

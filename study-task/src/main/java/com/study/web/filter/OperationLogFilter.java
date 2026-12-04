@@ -120,6 +120,7 @@ public class OperationLogFilter implements Filter {
             case "/courses/delete": return new String[]{"课程", "删除课程"};
             case "/courses/apply-template": return new String[]{"课程", "套用课程模板"};
             case "/teacher/tasks": return new String[]{"教师任务", "发布任务"};
+            case "/teacher/tasks/edit": return new String[]{"教师任务", "修改发布任务"};
             case "/teacher/tasks/delete": return new String[]{"教师任务", "删除发布任务"};
             case "/teacher/courses/save": return new String[]{"教师课程", "保存学生课程"};
             case "/teacher/courses/delete": return new String[]{"教师课程", "删除学生课程"};

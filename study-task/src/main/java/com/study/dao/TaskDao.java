@@ -189,6 +189,21 @@ public class TaskDao extends DaoSupport {
                 task.getId(), task.getStudentId());
     }
 
+    /** 教师修改自己发布的任务；已通过、已取消的任务保持只读。 */
+    public int updatePublished(StudyTask task) {
+        String sql = """
+                UPDATE study_task
+                   SET course_id = ?, title = ?, description = ?, priority = ?,
+                       plan_date = ?, due_time = ?, estimate_min = ?
+                 WHERE id = ? AND publisher_id = ? AND deleted = 0
+                   AND origin = 'TEACHER'
+                   AND status IN ('TODO', 'DOING', 'PENDING', 'REJECTED')
+                """;
+        return update(sql, task.getCourseId(), task.getTitle(), task.getDescription(),
+                task.getPriority(), task.getPlanDate(), task.getDueTime(), task.getEstimateMin(),
+                task.getId(), task.getPublisherId());
+    }
+
     public int start(Connection connection, long id, long studentId) {
         return update(connection, """
                 UPDATE study_task SET status = 'DOING'

@@ -1,6 +1,6 @@
 # 学习任务管理系统（JavaWeb 版）课程设计报告
 
-- 项目名称：学业任务台 · 学习任务管理系统 1.3.1
+- 项目名称：学业任务台 · 学习任务管理系统 1.3.2
 - 作者：李家俊
 - 技术路线：JSP + EL + JSTL + Servlet + Service + JDBC（DBUtils / DBCP2）
 - 数据库：MySQL 8.0
@@ -65,7 +65,7 @@
 | 编号 | 功能 | 说明 |
 | --- | --- | --- |
 | F01 | 登录/注册/退出 | 用户名密码登录，学生自助注册，退出销毁会话 |
-| F02 | 任务管理 | 学生自建任务 CRUD、状态流转、标签、课程关联、分页与组合筛选；教师发布任务并删除自己发布的任务 |
+| F02 | 任务管理 | 学生自建任务 CRUD、状态流转、标签、课程关联、分页与组合筛选；教师发布、修改并删除自己发布的任务 |
 | F03 | 任务审核 | 教师查看待审核任务，通过/驳回，填写审核意见，历史留痕 |
 | F04 | 课程表 | 教师选择学生维护课程（周视图、节次、周次、颜色、时间冲突校验）；学生端只读 |
 | F05 | 番茄专注 | 自定义 1–99 分钟倒计时、开始/完成/取消、到期自动结算、记入学习统计并回写任务实际用时 |
@@ -362,6 +362,8 @@ sequenceDiagram
 
 学生端 `task-detail.jsp`、`task-list.jsp` 与 `task-card.tag` 读取 `task.teacherPublished` 隐藏编辑/删除入口；即使绕过前端直接 POST，`TaskService.update/delete` 也会抛出“该任务由教师发布，学生不能编辑/删除”，`TaskDao.updateBasic/softDelete` 的 SQL 条件中再限定 `origin='STUDENT'`，形成三层防护。学生课程表页面只保留查看能力，`CourseServlet` 对任何非空路径或 POST 请求返回 403。
 
+教师发布后仍可维护自己发布的任务：`TaskService.findPublished` 同时校验任务存在、`origin='TEACHER'` 与 `publisher_id`；`updatePublished` 允许 `TODO/DOING/PENDING/REJECTED` 四种状态，保留接收学生与任务状态，只更新课程、标题、描述、优先级、计划/截止时间与预计时长。`TaskDao.updatePublished` 的 SQL 再限定 `publisher_id`、`origin='TEACHER'` 与状态集合，避免并发下任务已被审核通过却仍被改写。`APPROVED` 与 `CANCELED` 属于历史终态，页面隐藏编辑入口，Service 与 SQL 双重拒绝；教师仍可删除自己发布的任务。
+
 ### 5.5 权限过滤
 
 `PermissionFilter` 在 `AuthFilter` 之后执行，读取 Session 权限集合；对 Ajax 请求返回 403 JSON，对页面请求转发统一错误页。学生访问 `/admin/users`、`/review`、`/teacher/tasks` 均被拦截。
@@ -424,6 +426,7 @@ sequenceDiagram
 | T29 | 教师从管理员课程模板套用课程 | 成功生成课程；重复时段被拒绝并记录失败日志 | 通过 |
 | T30 | 注册重复学号、非法邮箱；管理员建号非法手机号 | 服务端拒绝并保留表单 | 通过 |
 | T31 | TODO 任务直接 POST 提交审核 | 被拒绝，必须先“开始”进入 DOING | 通过 |
+| T32 | 教师修改自己发布的任务 | 编辑页预填正确；标题/优先级/截止时间保存后学生端同步，状态与接收学生不变；其他教师 404、学生 403；已通过任务修改被拒绝并记录失败日志 | 通过 |
 
 ### 6.3 缺陷记录
 
